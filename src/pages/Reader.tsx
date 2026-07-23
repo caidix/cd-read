@@ -5,6 +5,10 @@ import {
   IconChevronRight,
   IconSettings,
   IconList,
+  IconSun,
+  IconCloud,
+  IconBook,
+  IconMoon,
 } from '@tabler/icons-react'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
@@ -15,7 +19,7 @@ import { CatalogList } from '@/components/CatalogList'
 import { StateView } from '@/components/StateView'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
-import type { BookShelfItem, ChapterItem } from '@/types'
+import type { BookShelfItem, ChapterItem, ReaderTheme } from '@/types'
 
 interface LocState {
   book?: BookShelfItem
@@ -23,13 +27,12 @@ interface LocState {
   startChapter?: number
 }
 
-type ReaderThemeKey = 'white' | 'eye' | 'dark' | 'green'
-
-const THEME_ICONS: { key: ReaderThemeKey; label: string }[] = [
-  { key: 'white', label: '纯白' },
-  { key: 'eye', label: '护眼' },
-  { key: 'dark', label: '夜间' },
-  { key: 'green', label: '绿底' },
+/** 阅读主题色块（绑定 useReaderStore.theme） */
+const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[] = [
+  { key: 'light', label: '纯白', Icon: IconSun },
+  { key: 'frost', label: '磨砂', Icon: IconCloud },
+  { key: 'sepia', label: '护眼', Icon: IconBook },
+  { key: 'dark', label: '暗黑', Icon: IconMoon },
 ]
 
 export function Reader() {
@@ -233,33 +236,37 @@ export function Reader() {
   return (
     <div className="reader" data-reader-theme={theme}>
       {/* 亮度遮罩 */}
-      {brightness < 1 && (
-        <div className="reader-brightness" style={{ opacity: 1 - brightness }} />
-      )}
+      {brightness < 1 && <div className="reader-dim" style={{ opacity: 1 - brightness }} />}
 
       {/* 顶部控件 */}
       <div className={`reader-top ${uiVisible ? '' : 'reader-hidden'}`}>
-        <div className="reader-top-inner">
-          <button className="reader-icon-btn" aria-label="返回" onClick={() => navigate(-1)}>
-            <IconChevronLeft size={24} stroke={1.5} />
+        <button className="icon-btn" aria-label="返回" onClick={() => navigate(-1)}>
+          <IconChevronLeft size={24} stroke={1.5} />
+        </button>
+        <div className="reader-top-title">{book.title}</div>
+        <div style={{ display: 'flex', gap: 4 }}>
+          <button className="icon-btn" aria-label="目录" onClick={() => setCatalogOpen(true)}>
+            <IconList size={22} stroke={1.5} />
           </button>
-          <div className="reader-top-title">{book.title}</div>
+          <button className="icon-btn" aria-label="设置" onClick={() => setSettingsOpen(true)}>
+            <IconSettings size={22} stroke={1.5} />
+          </button>
         </div>
       </div>
 
       {/* 正文 */}
       {loading ? (
-        <div className="reader-scroll" style={{ ...contentStyle }}>
+        <div className="reader-content">
           <StateView type="loading" text="正在加载章节…" />
         </div>
       ) : error ? (
-        <div className="reader-scroll">
+        <div className="reader-content">
           <StateView type="error" text="章节加载失败" onRetry={() => loadChapter(currentIndex)} />
         </div>
       ) : mode === 'scroll' ? (
         <div
           ref={scrollRef}
-          className="reader-scroll no-scrollbar"
+          className="reader-scroll reader-content no-scrollbar"
           style={{ ...contentStyle, paddingLeft: padding, paddingRight: padding }}
           onScroll={onScroll}
         >
@@ -295,36 +302,31 @@ export function Reader() {
         </div>
       )}
 
-      {/* 进度细线 */}
-      <div className="reader-line" style={{ width: `${lineWidth * 100}%` }} />
-
       {/* 底部控件 */}
       <div className={`reader-bottom ${uiVisible ? '' : 'reader-hidden'}`}>
-        <div className="reader-bottom-inner">
+        <div className="reader-progress">
+          <span className="pct">{chapters.length ? `第 ${currentIndex + 1} 章` : '--'}</span>
+          <span className="bar">
+            <i style={{ width: `${lineWidth * 100}%` }} />
+          </span>
+          <span className="pct">{Math.round(lineWidth * 100)}%</span>
+        </div>
+        <div className="reader-nav">
           <button
-            className="reader-nav-btn"
+            className="reader-page-btn tap"
             disabled={currentIndex === 0}
             onClick={() => loadChapter(currentIndex - 1)}
           >
             <IconChevronLeft size={16} stroke={1.5} />
             上一章
           </button>
-          <span className="reader-progress-text">
-            {chapters.length ? `${currentIndex + 1}/${chapters.length}` : '--'}
-          </span>
           <button
-            className="reader-nav-btn"
+            className="reader-page-btn tap"
             disabled={isLast}
             onClick={() => loadChapter(currentIndex + 1)}
           >
             下一章
             <IconChevronRight size={16} stroke={1.5} />
-          </button>
-          <button className="reader-icon-btn" aria-label="目录" onClick={() => setCatalogOpen(true)}>
-            <IconList size={22} stroke={1.5} />
-          </button>
-          <button className="reader-icon-btn" aria-label="设置" onClick={() => setSettingsOpen(true)}>
-            <IconSettings size={22} stroke={1.5} />
           </button>
         </div>
       </div>
@@ -333,94 +335,110 @@ export function Reader() {
       {settingsOpen && (
         <>
           <div className="mask" onClick={() => setSettingsOpen(false)} />
-          <div className="panel">
-            <div className="panel-title">阅读设置</div>
+          <div className="sheet">
+            <div className="sheet-grip" />
+            <div className="sheet-title">阅读设置</div>
 
-            <div className="setting-block">
-              <div className="setting-label">字号</div>
-              <div className="setting-stepper">
-                <button
-                  className="setting-stepper-btn tap"
-                  onClick={() => update({ fontSize: clamp(fontSize - 1, 12, 32) })}
-                >
-                  A-
-                </button>
-                <span className="setting-stepper-val">{fontSize}px</span>
-                <button
-                  className="setting-stepper-btn tap"
-                  onClick={() => update({ fontSize: clamp(fontSize + 1, 12, 32) })}
-                >
-                  A+
-                </button>
-              </div>
-            </div>
-
-            <div className="setting-block">
-              <div className="setting-label">行距</div>
-              <div className="setting-stepper">
-                <button
-                  className="setting-stepper-btn tap"
-                  onClick={() => update({ lineHeight: clamp(+(lineHeight - 0.1).toFixed(1), 1.2, 2.6) })}
-                >
-                  -
-                </button>
-                <span className="setting-stepper-val">{lineHeight.toFixed(1)}</span>
-                <button
-                  className="setting-stepper-btn tap"
-                  onClick={() => update({ lineHeight: clamp(+(lineHeight + 0.1).toFixed(1), 1.2, 2.6) })}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-
-            <div className="setting-block">
-              <div className="setting-label">翻页模式</div>
-              <div className="seg">
-                <button
-                  className={`seg-item tap ${mode === 'scroll' ? 'seg-item-active' : ''}`}
-                  onClick={() => update({ mode: 'scroll' })}
-                >
-                  滚动
-                </button>
-                <button
-                  className={`seg-item tap ${mode === 'page' ? 'seg-item-active' : ''}`}
-                  onClick={() => update({ mode: 'page' })}
-                >
-                  翻页
-                </button>
-              </div>
-            </div>
-
-            <div className="setting-block">
-              <div className="setting-label">阅读主题</div>
-              <div className="seg">
-                {THEME_ICONS.map((t) => (
+            <div className="setting-row">
+              <span className="sr-label">字号</span>
+              <div className="sr-ctrl">
+                <div className="stepper">
                   <button
+                    className="tap"
+                    onClick={() => update({ fontSize: clamp(fontSize - 1, 12, 32) })}
+                  >
+                    A-
+                  </button>
+                  <span className="val">{fontSize}px</span>
+                  <button
+                    className="tap"
+                    onClick={() => update({ fontSize: clamp(fontSize + 1, 12, 32) })}
+                  >
+                    A+
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <span className="sr-label">行距</span>
+              <div className="sr-ctrl">
+                <div className="stepper">
+                  <button
+                    className="tap"
+                    onClick={() => update({ lineHeight: clamp(+(lineHeight - 0.1).toFixed(1), 1.2, 2.6) })}
+                  >
+                    −
+                  </button>
+                  <span className="val">{lineHeight.toFixed(1)}</span>
+                  <button
+                    className="tap"
+                    onClick={() => update({ lineHeight: clamp(+(lineHeight + 0.1).toFixed(1), 1.2, 2.6) })}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <span className="sr-label">亮度</span>
+              <div className="sr-ctrl">
+                <input
+                  type="range"
+                  className="slider"
+                  min={0.3}
+                  max={1}
+                  step={0.05}
+                  value={brightness}
+                  onChange={(e) => update({ brightness: Number(e.target.value) })}
+                />
+              </div>
+            </div>
+
+            <div className="setting-row">
+              <span className="sr-label">翻页模式</span>
+              <div className="sr-ctrl">
+                <div className="seg">
+                  <button
+                    className={`seg-item tap ${mode === 'scroll' ? 'seg-item-active' : ''}`}
+                    onClick={() => update({ mode: 'scroll' })}
+                  >
+                    滚动
+                  </button>
+                  <button
+                    className={`seg-item tap ${mode === 'page' ? 'seg-item-active' : ''}`}
+                    onClick={() => update({ mode: 'page' })}
+                  >
+                    翻页
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="setting-row" style={{ flexWrap: 'wrap', borderBottom: 'none' }}>
+              <span className="sr-label">阅读主题</span>
+              <div className="theme-grid" style={{ flexBasis: '100%', marginTop: 10 }}>
+                {READER_THEMES.map((t) => (
+                  <div
                     key={t.key}
-                    className={`seg-item tap ${theme === t.key ? 'seg-item-active' : ''}`}
+                    className={`theme-opt tap ${theme === t.key ? 'active' : ''}`}
                     onClick={() => update({ theme: t.key })}
                   >
-                    {t.label}
-                  </button>
+                    <span className={`sw sw-${t.key}`}>
+                      <t.Icon size={16} stroke={1.5} />
+                    </span>
+                    <span className="tn">{t.label}</span>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <div className="setting-block">
-              <div className="setting-label">屏幕亮度</div>
-              <input
-                type="range"
-                className="slider"
-                min={0.3}
-                max={1}
-                step={0.05}
-                value={brightness}
-                onChange={(e) => update({ brightness: Number(e.target.value) })}
-              />
-            </div>
-
-            <button className="btn-primary tap" style={{ width: '100%' }} onClick={() => setSettingsOpen(false)}>
+            <button
+              className="btn btn-primary tap btn-block"
+              style={{ marginTop: 16 }}
+              onClick={() => setSettingsOpen(false)}
+            >
               完成
             </button>
           </div>
@@ -431,8 +449,9 @@ export function Reader() {
       {catalogOpen && (
         <>
           <div className="mask" onClick={() => setCatalogOpen(false)} />
-          <div className="panel">
-            <div className="panel-title">目录（{chapters.length}）</div>
+          <div className="sheet">
+            <div className="sheet-grip" />
+            <div className="sheet-title">目录（{chapters.length}）</div>
             <CatalogList
               chapters={chapters}
               activeIndex={currentIndex}

@@ -8,6 +8,16 @@
     />
     <meta name="theme-color" content="#4080FF" />
     <meta name="format-detection" content="telephone=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- FOUC 防护：首屏渲染前同步读取已保存主题，避免刷新白闪 -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('cdread-theme') || 'light';
+          document.documentElement.setAttribute('data-theme', t);
+        } catch (e) {}
+      })();
+    </script>
     <title>纯净阅读</title>
   </head>
   <body>

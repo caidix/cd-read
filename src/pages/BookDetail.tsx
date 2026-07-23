@@ -13,7 +13,7 @@ import { useBookStore } from '@/store/useBookStore'
 import { useSourceStore } from '@/store/useSourceStore'
 import { getCatalog } from '@/services/bookService'
 import { toast } from '@/components/Toast'
-import { fromNow, formatDate } from '@/lib/time'
+import { fromNow } from '@/lib/time'
 import type { BookSearchItem, ChapterItem, BookShelfItem } from '@/types'
 
 interface LocationState {
@@ -84,6 +84,7 @@ export function BookDetail() {
   }
 
   const cachedAll = display?.cachedAll
+  const showCover = Boolean(cover) && !coverError
 
   return (
     <div className="page">
@@ -95,42 +96,48 @@ export function BookDetail() {
           <StateView type="error" text="目录加载失败" />
         ) : (
           <>
-            <div className="detail-head">
+            {/* 详情头部：封面 + 信息 */}
+            <div className="detail-hero">
               <div className="detail-cover">
-                {cover && !coverError ? (
-                  <img src={cover} alt={title} onError={() => setCoverError(true)} />
-                ) : (
-                  <div className="book-cover-fallback">
-                    <IconBookmark size={28} stroke={1.5} />
-                  </div>
-                )}
+                <div className="cover">
+                  {showCover ? (
+                    <img src={cover} alt={title} onError={() => setCoverError(true)} />
+                  ) : (
+                    <div className="cover-fallback">
+                      <IconBookmark size={28} stroke={1.5} />
+                    </div>
+                  )}
+                  {!showCover && <span className="cover-title">{title}</span>}
+                </div>
               </div>
               <div className="detail-info">
                 <div className="detail-title">{title}</div>
                 {author && <div className="detail-author">{author}</div>}
-              <div className="detail-source">{source?.name ?? '未知源'}</div>
-              {latest && <div className="detail-latest">最新：{latest}</div>}
-              {display?.updatedAt ? (
-                <div className="detail-latest">最近：{fromNow(display.updatedAt)}</div>
-              ) : null}
+                <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
+                  <span className="tag tag-neutral">{source?.name ?? '未知源'}</span>
+                  {latest && <span className="tag tag-neutral">{latest}</span>}
+                </div>
+                {display?.updatedAt ? (
+                  <div className="detail-latest">最近：{fromNow(display.updatedAt)}</div>
+                ) : null}
               </div>
             </div>
 
             {intro && <p className="detail-intro">{intro}</p>}
 
             <div className="detail-actions">
-              <button className="btn-primary tap" onClick={startReading}>
+              <button className="btn btn-primary tap" onClick={startReading}>
                 <IconPlayerPlay size={18} stroke={1.5} />
                 开始阅读
               </button>
               {shelfBook ? (
-                <button className="btn-ghost tap" disabled>
+                <button className="btn btn-secondary tap" disabled>
                   <IconCheck size={18} stroke={1.5} />
                   已在书架
                 </button>
               ) : (
                 <button
-                  className="btn-ghost tap"
+                  className="btn btn-secondary tap"
                   onClick={() => {
                     addBook(searchItem!, source?.name ?? '未知源')
                     toast('已加入书架')
@@ -140,13 +147,17 @@ export function BookDetail() {
                   加入书架
                 </button>
               )}
-              <button className="btn-ghost tap" disabled={cachedAll} onClick={() => toast('缓存功能见设置页')}>
+              <button
+                className="btn btn-secondary tap"
+                disabled={cachedAll}
+                onClick={() => toast('缓存功能见设置页')}
+              >
                 <IconDownload size={18} stroke={1.5} />
                 {cachedAll ? '已缓存' : '缓存全书'}
               </button>
             </div>
 
-            <div className="section-title">目录（{catalog.length}）</div>
+            <div className="section-head">目录（{catalog.length}）</div>
             <div className="catalog">
               <CatalogList
                 chapters={catalog}

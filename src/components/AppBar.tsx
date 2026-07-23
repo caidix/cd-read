@@ -12,16 +12,14 @@ interface AppBarProps {
   transparent?: boolean
 }
 
-/** 顶部应用栏：统一返回、标题、右侧操作 */
+/** 顶部应用栏：统一返回、标题、右侧操作（对齐原型 .topnav） */
 export function AppBar({ title, left, right, showBack, onBack, transparent }: AppBarProps) {
   const navigate = useNavigate()
   const handleBack = onBack ?? (() => navigate(-1))
 
   return (
-    <header
-      className={`appbar safe-top ${transparent ? 'appbar-transparent' : ''}`}
-    >
-      <div className="appbar-side appbar-left">
+    <header className={`topnav ${transparent ? 'topnav-transparent' : ''}`}>
+      <div className="topnav-left">
         {showBack && (
           <button className="tap icon-btn" aria-label="返回" onClick={handleBack}>
             <IconChevronLeft size={24} stroke={1.5} />
@@ -29,8 +27,8 @@ export function AppBar({ title, left, right, showBack, onBack, transparent }: Ap
         )}
         {left}
       </div>
-      <div className="appbar-title">{title}</div>
-      <div className="appbar-side appbar-right">{right}</div>
+      <div className="topnav-title">{title}</div>
+      <div className="topnav-actions">{right}</div>
     </header>
   )
 }

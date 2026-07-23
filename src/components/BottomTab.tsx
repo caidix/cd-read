@@ -20,7 +20,7 @@ export function BottomTab() {
           end={end}
           className={({ isActive }) => cx('tab-item', 'tap', isActive && 'tab-active')}
         >
-          <Icon size={22} stroke={1.5} />
+          <Icon size={23} stroke={1.5} />
           <span className="tab-label">{label}</span>
         </NavLink>
       ))}

@@ -4,7 +4,7 @@ import { localForageStorage } from '@/lib/storage'
 import type { ReaderSettings } from '@/types'
 
 const DEFAULT_SETTINGS: ReaderSettings = {
-  theme: 'white',
+  theme: 'light',
   mode: 'scroll',
   fontSize: 18,
   lineHeight: 1.8,

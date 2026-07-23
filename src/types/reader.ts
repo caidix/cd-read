@@ -1,7 +1,7 @@
 /** 阅读设置类型 */
 
-/** 阅读主题：纯白 / 护眼 / 暗黑 / 绿色 */
-export type ReaderTheme = 'white' | 'eye' | 'dark' | 'green'
+/** 阅读主题：纯白 / 磨砂 / 护眼 / 暗黑（与全局主题取值一致） */
+export type ReaderTheme = 'light' | 'frost' | 'sepia' | 'dark'
 
 /** 翻页模式：滚动 / 仿真翻页 */
 export type ReaderMode = 'scroll' | 'page'

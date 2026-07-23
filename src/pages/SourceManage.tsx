@@ -1,5 +1,11 @@
 import { useState } from 'react'
-import { IconPlus, IconTrash, IconPencil } from '@tabler/icons-react'
+import {
+  IconPlus,
+  IconTrash,
+  IconPencil,
+  IconAdjustmentsHorizontal,
+  IconInfoCircle,
+} from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
 import { Switch } from '@/components/Switch'
 import { StateView } from '@/components/StateView'
@@ -67,29 +73,43 @@ export function SourceManage() {
         title="源管理"
         showBack
         right={
-          <button className="tap icon-btn" aria-label="导入书源" onClick={openImport}>
-            <IconPlus size={22} stroke={1.5} />
+          <button
+            className="btn btn-secondary tap"
+            style={{ borderRadius: 999, padding: '8px 14px', fontSize: 13 }}
+            onClick={openImport}
+          >
+            <IconPlus size={16} stroke={1.5} />
+            新增源
           </button>
         }
       />
       <div className="page-body no-scrollbar">
-        <div className="section-title">已启用小说源：{novelCount} 个</div>
+        <div className="section-head">
+          <span>已启用小说源：{novelCount} 个</span>
+        </div>
+
         {sources.length === 0 ? (
           <StateView type="empty" text="还没有书源，点击右上角导入" />
         ) : (
-          <div className="source-list">
+          <div className="card" style={{ padding: 0 }}>
             {sources.map((s) => (
-              <div className="source-item card" key={s.id}>
-                <div className="source-info">
-                  <div className="source-name">
+              <div className="list-item" key={s.id}>
+                <span className="li-icon">
+                  <IconAdjustmentsHorizontal size={20} stroke={1.5} />
+                </span>
+                <span className="li-main">
+                  <span className="li-title">
                     {s.name}
-                    <span className={`source-badge source-${s.type}`}>
+                    <span
+                      className={`tag ${s.type === 'novel' ? 'tag-mint' : 'tag-neutral'}`}
+                      style={{ marginLeft: 6 }}
+                    >
                       {s.type === 'novel' ? '小说' : '视频'}
                     </span>
-                  </div>
-                  <div className="source-url">{s.baseUrl}</div>
-                </div>
-                <div className="source-actions">
+                  </span>
+                  <span className="li-sub">{s.baseUrl}</span>
+                </span>
+                <span className="li-icon" style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                   <button className="tap icon-btn" aria-label="编辑" onClick={() => openEdit(s)}>
                     <IconPencil size={18} stroke={1.5} />
                   </button>
@@ -104,33 +124,52 @@ export function SourceManage() {
                     <IconTrash size={18} stroke={1.5} />
                   </button>
                   <Switch checked={s.enabled} onChange={() => toggleSource(s.id)} />
-                </div>
+                </span>
               </div>
             ))}
           </div>
         )}
+
+        {/* 信息提示卡片 */}
+        <div
+          className="card"
+          style={{ marginTop: 16, background: 'var(--color-primary-soft)', borderColor: 'transparent' }}
+        >
+          <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
+            <IconInfoCircle size={20} stroke={1.5} style={{ color: 'var(--color-primary)', marginTop: 2, flex: 'none' }} />
+            <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+              书源规则化配置，可定义「搜索 / 列表 / 目录 / 正文」抓取规则。点击「新增源」体验配置面板。
+            </div>
+          </div>
+        </div>
       </div>
 
+      {/* 新增 / 编辑源面板 */}
       {(importOpen || editId) && (
         <>
           <div className="mask" onClick={() => { setImportOpen(false); setEditId(null) }} />
-          <div className="panel">
-            <div className="panel-title">{importOpen ? '导入书源' : '编辑书源'}</div>
-            <textarea
-              className="source-textarea"
-              value={draft}
-              spellCheck={false}
-              onChange={(e) => setDraft(e.target.value)}
-            />
+          <div className="sheet">
+            <div className="sheet-grip" />
+            <div className="sheet-title">{importOpen ? '导入书源' : '编辑书源'}</div>
+            <div className="field">
+              <label>源配置（YAML / JSON）</label>
+              <textarea
+                className="source-textarea"
+                value={draft}
+                spellCheck={false}
+                onChange={(e) => setDraft(e.target.value)}
+              />
+            </div>
             {err && <div className="source-err">{err}</div>}
-            <div className="panel-row" style={{ justifyContent: 'flex-end', gap: 12 }}>
+            <div className="sheet-actions">
               <button
-                className="btn-ghost tap"
+                className="btn btn-secondary tap"
+                style={{ flex: 1 }}
                 onClick={() => { setImportOpen(false); setEditId(null) }}
               >
                 取消
               </button>
-              <button className="btn-primary tap" onClick={saveDraft}>
+              <button className="btn btn-primary tap" style={{ flex: 1 }} onClick={saveDraft}>
                 保存
               </button>
             </div>
