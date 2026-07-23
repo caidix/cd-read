@@ -1,0 +1,210 @@
+/* ===== 阅读页（沉浸式） ===== */
+.reader {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--reader-bg, #fff);
+  color: var(--reader-text, #1a1a1a);
+  transition: background-color 0.3s ease;
+  overflow: hidden;
+}
+
+/* 顶部 / 底部控件（默认隐藏，点击中央唤出） */
+.reader-top,
+.reader-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--color-bg-elevated);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.reader-top {
+  top: 0;
+  padding-top: env(safe-area-inset-top, 0);
+}
+.reader-bottom {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.reader-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+.reader-top .reader-top-inner,
+.reader-bottom .reader-bottom-inner {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 8px;
+}
+.reader-top-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 60%;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--reader-text);
+}
+.reader-chapter-name {
+  font-size: 13px;
+  color: var(--reader-text-weak);
+  padding: 10px 20px 4px;
+  opacity: 0.8;
+}
+
+.reader-bottom-inner {
+  justify-content: space-between;
+  gap: 8px;
+}
+.reader-nav-btn {
+  flex: 1;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+}
+.reader-icon-btn {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-1);
+  border-radius: 50%;
+}
+.reader-progress-text {
+  font-size: 12px;
+  color: var(--reader-text-weak);
+  min-width: 56px;
+  text-align: center;
+}
+
+/* 滚动模式 */
+.reader-scroll {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 60px 20px 40px;
+}
+.reader-paragraph {
+  margin-bottom: 1em;
+  text-indent: 2em;
+  line-height: inherit;
+  letter-spacing: 0.02em;
+}
+
+/* 翻页模式（CSS 多列分页） */
+.reader-page {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  padding-top: 56px;
+  padding-bottom: 40px;
+}
+.reader-page-inner {
+  height: 100%;
+  column-width: 100vw;
+  column-gap: 0;
+  column-fill: auto;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 0 20px;
+}
+.reader-page-inner .reader-paragraph {
+  break-inside: avoid;
+}
+.reader-tap-layer {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  z-index: 5;
+}
+.reader-tap-zone {
+  height: 100%;
+}
+.reader-tap-zone-center {
+  flex: 1;
+}
+
+/* 亮度遮罩 */
+.reader-brightness {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+  z-index: 30;
+}
+
+/* 进度细线 */
+.reader-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-primary);
+  z-index: 21;
+  transition: width 0.1s linear;
+}
+
+/* 目录面板 */
+.reader-catalog {
+  max-height: 60vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.reader-catalog-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 8px;
+  font-size: 14px;
+  color: var(--color-text-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+.reader-catalog-item-active {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* 设置面板内的控件 */
+.setting-block {
+  margin-bottom: 18px;
+}
+.setting-label {
+  font-size: 13px;
+  color: var(--color-text-2);
+  margin-bottom: 10px;
+}
+.setting-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.setting-stepper-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.setting-stepper-val {
+  min-width: 48px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--color-text-1);
+}

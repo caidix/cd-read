@@ -1,0 +1,42 @@
+# ===== 依赖 =====
+node_modules/
+.pnp/
+.pnp.js
+
+# ===== 构建产物（Vite）=====
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# ===== Capacitor 原生平台 =====
+# 仅忽略构建产物与本地生成文件，android/ios 源码目录建议提交
+android/app/build/
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/*.iml
+ios/App/build/
+ios/App/Pods/
+ios/App/Podfile.lock
+ios/.symlinks/
+
+# ===== 缓存 / 日志 =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===== 环境变量 / 密钥（绝不入库）=====
+.env
+.env.*
+*.key
+*.pem
+
+# ===== 系统 / 编辑器 =====
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+*.sublime-*

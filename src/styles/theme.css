@@ -1,0 +1,177 @@
+/**
+ * 全局设计令牌（Design Tokens）
+ * 通过 data-theme 切换：light（默认纯白）/ eye（护眼米黄）/ dark（纯黑暗黑）
+ * 颜色严格遵循规范：年轻化低饱和、高舒适、无刺眼色调。
+ */
+
+:root,
+[data-theme='light'] {
+  --color-primary: #4080ff;
+  --color-primary-weak: rgba(64, 128, 255, 0.12);
+  --color-primary-disabled: rgba(64, 128, 255, 0.4);
+
+  /* 文字四阶 */
+  --color-text-1: #1a1a1a;
+  --color-text-2: #666666;
+  --color-text-3: #999999;
+  --color-text-placeholder: #cccccc;
+
+  /* 背景体系 */
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f5f6f8;
+  --color-bg-elevated: #ffffff;
+
+  /* 卡片 / 分割 / 标签 */
+  --color-card: #ffffff;
+  --color-border: rgba(0, 0, 0, 0.06);
+  --color-divider: rgba(0, 0, 0, 0.05);
+  --color-tag-bg: rgba(64, 128, 255, 0.1);
+  --color-mask: rgba(0, 0, 0, 0.4);
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.04);
+  --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.08);
+
+  --status-bar-bg: #ffffff;
+}
+
+/* 护眼模式：米黄底，弱化对比但不刺眼 */
+[data-theme='eye'] {
+  --color-primary: #4080ff;
+  --color-primary-weak: rgba(64, 128, 255, 0.12);
+  --color-primary-disabled: rgba(64, 128, 255, 0.4);
+
+  --color-text-1: #4a3f2e;
+  --color-text-2: #7a6b50;
+  --color-text-3: #9a8a6e;
+  --color-text-placeholder: #c4b89c;
+
+  --color-bg: #fbf3e0;
+  --color-bg-secondary: #f3e9d2;
+  --color-bg-elevated: #fffaf0;
+
+  --color-card: #fffaf0;
+  --color-border: rgba(74, 63, 46, 0.08);
+  --color-divider: rgba(74, 63, 46, 0.06);
+  --color-tag-bg: rgba(64, 128, 255, 0.1);
+  --color-mask: rgba(45, 38, 27, 0.4);
+
+  --shadow-card: 0 2px 12px rgba(120, 100, 60, 0.06);
+  --shadow-float: 0 6px 24px rgba(120, 100, 60, 0.1);
+
+  --status-bar-bg: #fbf3e0;
+}
+
+/* 暗黑模式：纯黑底，柔白字 */
+[data-theme='dark'] {
+  --color-primary: #5b94ff;
+  --color-primary-weak: rgba(91, 148, 255, 0.16);
+  --color-primary-disabled: rgba(91, 148, 255, 0.4);
+
+  --color-text-1: #ededed;
+  --color-text-2: #a8a8a8;
+  --color-text-3: #777777;
+  --color-text-placeholder: #555555;
+
+  --color-bg: #121212;
+  --color-bg-secondary: #1a1a1a;
+  --color-bg-elevated: #1e1e1e;
+
+  --color-card: #1e1e1e;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-divider: rgba(255, 255, 255, 0.06);
+  --color-tag-bg: rgba(91, 148, 255, 0.18);
+  --color-mask: rgba(0, 0, 0, 0.6);
+
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.4);
+  --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.5);
+
+  --status-bar-bg: #121212;
+}
+
+/* 阅读页专用主题（独立于全局主题，可在阅读设置中单独切换）
+   同时定义一套全局色板变量，确保阅读页的控件栏 / 面板 / 进度条跟随阅读主题，
+   而非借用 App 主题的配色，避免「正文白底 + 暗黑控件栏」的割裂。 */
+[data-reader-theme='white'] {
+  --reader-bg: #ffffff;
+  --reader-text: #1a1a1a;
+  --reader-text-weak: #666666;
+
+  --color-primary: #4080ff;
+  --color-primary-weak: rgba(64, 128, 255, 0.12);
+  --color-primary-disabled: rgba(64, 128, 255, 0.4);
+  --color-text-1: #1a1a1a;
+  --color-text-2: #666666;
+  --color-text-3: #999999;
+  --color-text-placeholder: #cccccc;
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f5f6f8;
+  --color-bg-elevated: #ffffff;
+  --color-card: #ffffff;
+  --color-border: rgba(0, 0, 0, 0.06);
+  --color-divider: rgba(0, 0, 0, 0.05);
+  --color-tag-bg: rgba(64, 128, 255, 0.1);
+  --color-mask: rgba(0, 0, 0, 0.4);
+}
+[data-reader-theme='eye'] {
+  --reader-bg: #fbf3e0;
+  --reader-text: #4a3f2e;
+  --reader-text-weak: #7a6b50;
+
+  --color-primary: #4080ff;
+  --color-primary-weak: rgba(64, 128, 255, 0.12);
+  --color-primary-disabled: rgba(64, 128, 255, 0.4);
+  --color-text-1: #4a3f2e;
+  --color-text-2: #7a6b50;
+  --color-text-3: #9a8a6e;
+  --color-text-placeholder: #c4b89c;
+  --color-bg: #fbf3e0;
+  --color-bg-secondary: #f3e9d2;
+  --color-bg-elevated: #fffaf0;
+  --color-card: #fffaf0;
+  --color-border: rgba(74, 63, 46, 0.08);
+  --color-divider: rgba(74, 63, 46, 0.06);
+  --color-tag-bg: rgba(64, 128, 255, 0.1);
+  --color-mask: rgba(45, 38, 27, 0.4);
+}
+[data-reader-theme='dark'] {
+  --reader-bg: #121212;
+  --reader-text: #c8c8c8;
+  --reader-text-weak: #888888;
+
+  --color-primary: #5b94ff;
+  --color-primary-weak: rgba(91, 148, 255, 0.16);
+  --color-primary-disabled: rgba(91, 148, 255, 0.4);
+  --color-text-1: #ededed;
+  --color-text-2: #a8a8a8;
+  --color-text-3: #777777;
+  --color-text-placeholder: #555555;
+  --color-bg: #121212;
+  --color-bg-secondary: #1a1a1a;
+  --color-bg-elevated: #1e1e1e;
+  --color-card: #1e1e1e;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-divider: rgba(255, 255, 255, 0.06);
+  --color-tag-bg: rgba(91, 148, 255, 0.18);
+  --color-mask: rgba(0, 0, 0, 0.6);
+}
+[data-reader-theme='green'] {
+  --reader-bg: #c7edcc;
+  --reader-text: #2f3a2f;
+  --reader-text-weak: #5a6a5a;
+
+  --color-primary: #4080ff;
+  --color-primary-weak: rgba(64, 128, 255, 0.12);
+  --color-primary-disabled: rgba(64, 128, 255, 0.4);
+  --color-text-1: #2f3a2f;
+  --color-text-2: #5a6a5a;
+  --color-text-3: #7a8a7a;
+  --color-text-placeholder: #aac0aa;
+  --color-bg: #c7edcc;
+  --color-bg-secondary: #d8f2dc;
+  --color-bg-elevated: #e3f5e6;
+  --color-card: #e3f5e6;
+  --color-border: rgba(47, 58, 47, 0.08);
+  --color-divider: rgba(47, 58, 47, 0.06);
+  --color-tag-bg: rgba(64, 128, 255, 0.1);
+  --color-mask: rgba(30, 45, 30, 0.4);
+}
