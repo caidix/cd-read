@@ -212,16 +212,16 @@ export function Reader() {
     })
   }
 
-  /* 本地书籍：从本地章节存储初始化目录 */
+  /* 本地书籍：从本地章节存储初始化目录（仅一次，避免 updateMeta 改 book 引用触发循环） */
   useEffect(() => {
-    if (!book || !isLocal) return
+    if (!book || !isLocal || chapters.length > 0) return
     const localChaps = useLocalBookStore.getState().getChapters(book.id) || []
     if (localChaps.length) {
       setChapters(localChaps.map((c, i) => ({ index: i, title: c.title, url: '' })))
       updateMeta(book.id, { totalChapters: localChaps.length })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book, isLocal])
+  }, [book?.id, isLocal])
 
   /* 在线书籍：未携带目录则自行拉取 */
   useEffect(() => {
@@ -232,7 +232,8 @@ export function Reader() {
         if (book.id) updateMeta(book.id, { totalChapters: list.length })
       })
       .catch(() => toast('目录加载失败'))
-  }, [book, source, chapters.length])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [book?.id, source, chapters.length])
 
   const loadChapter = useCallback(
     (index: number) => {
