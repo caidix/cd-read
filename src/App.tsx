@@ -17,6 +17,14 @@ import { Video } from '@/pages/Video'
 import { SourceManage } from '@/pages/SourceManage'
 import { Settings } from '@/pages/Settings'
 import { Mine } from '@/pages/Mine'
+import { ImportCenter } from '@/pages/ImportCenter'
+import { ImportLocal } from '@/pages/ImportLocal'
+import { ImportWifi } from '@/pages/ImportWifi'
+import { ImportCloud } from '@/pages/ImportCloud'
+import { ImportLink } from '@/pages/ImportLink'
+import { ImportSource } from '@/pages/ImportSource'
+import { ImportFix } from '@/pages/ImportFix'
+import { ReadingData } from '@/pages/ReadingData'
 
 /** 应用外壳：应用主题、底部 Tab、Toast 容器 */
 function Shell() {
@@ -54,6 +62,14 @@ export function App() {
           <Route path="/sources" element={<SourceManage />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/mine" element={<Mine />} />
+          <Route path="/import" element={<ImportCenter />} />
+          <Route path="/import/local" element={<ImportLocal />} />
+          <Route path="/import/wifi" element={<ImportWifi />} />
+          <Route path="/import/cloud" element={<ImportCloud />} />
+          <Route path="/import/link" element={<ImportLink />} />
+          <Route path="/import/source" element={<ImportSource />} />
+          <Route path="/import/fix" element={<ImportFix />} />
+          <Route path="/data" element={<ReadingData />} />
           <Route path="*" element={<Bookshelf />} />
         </Route>
       </Routes>

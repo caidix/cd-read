@@ -77,6 +77,13 @@
 
   /* —— 遮罩 —— */
   --mask-bg: rgba(15, 16, 20, 0.4);
+
+  /* —— 阅读热力令牌（月历热力 / 进度聚合，主题感知） —— */
+  --heat-0: var(--bg-card);
+  --heat-1: var(--color-primary-soft);
+  --heat-2: var(--color-mint-soft);
+  --heat-3: var(--color-mint);
+  --heat-4: var(--color-primary);
 }
 
 /* ===== 纯白（默认） ===== */
@@ -136,6 +143,12 @@
   --color-primary-soft: #1E2A45;
   --shadow-card-hover: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+  /* 暗色下热力令牌用 color-mix 降饱和，避免亮白方块刺眼 */
+  --heat-1: #1E2A45;
+  --heat-2: color-mix(in srgb, var(--color-mint) 26%, var(--bg-card));
+  --heat-3: color-mix(in srgb, var(--color-mint) 52%, var(--bg-card));
+  --heat-4: color-mix(in srgb, var(--color-primary) 82%, var(--bg-card));
 }
 
 /* ============================================================
@@ -224,4 +237,10 @@
   --color-primary-soft: #1E2A45;
   --shadow-card-hover: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.45);
+
+  /* 暗色下热力令牌用 color-mix 降饱和，避免亮白方块刺眼 */
+  --heat-1: #1E2A45;
+  --heat-2: color-mix(in srgb, var(--color-mint) 26%, var(--bg-card));
+  --heat-3: color-mix(in srgb, var(--color-mint) 52%, var(--bg-card));
+  --heat-4: color-mix(in srgb, var(--color-primary) 82%, var(--bg-card));
 }

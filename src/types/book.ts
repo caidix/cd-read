@@ -48,3 +48,33 @@ export interface BookShelfItem {
   updatedAt: number
   createdAt: number
 }
+
+/** 书签 */
+export interface Bookmark {
+  id: string
+  bookId: string
+  chapterIndex: number
+  chapterTitle: string
+  excerpt?: string
+  createdAt: number
+}
+
+/** 批注 / 高亮（start/end 为章节纯文本字符偏移） */
+export interface Annotation {
+  id: string
+  bookId: string
+  chapterIndex: number
+  start: number
+  end: number
+  text: string
+  note?: string
+  type: 'primary' | 'mint'
+  createdAt: number
+}
+
+/** 本地导入书籍的章节（离线存储于 localForage） */
+export interface LocalChapter {
+  index: number
+  title: string
+  content: string
+}

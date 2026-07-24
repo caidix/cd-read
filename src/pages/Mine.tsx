@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   IconUser,
   IconFolderPlus,
@@ -7,6 +8,7 @@ import {
   IconSun,
   IconCloud,
   IconMoon,
+  IconChartBar,
   IconChevronRight,
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
@@ -26,6 +28,7 @@ const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[]
 ]
 
 export function Mine() {
+  const navigate = useNavigate()
   const books = useBookStore((s) => s.books)
   const { theme, fontSize, lineHeight, update } = useReaderStore()
 
@@ -147,14 +150,28 @@ export function Mine() {
           <button
             className="list-item tap"
             style={{ width: '100%', border: 'none' }}
-            onClick={() => toast('导入功能开发中')}
+            onClick={() => navigate('/import')}
           >
             <span className="li-icon">
               <IconFolderPlus size={20} stroke={1.5} />
             </span>
             <span className="li-main">
-              <span className="li-title">导入本地书籍</span>
-              <span className="li-sub">txt / epub / PDF</span>
+              <span className="li-title">导入书籍</span>
+              <span className="li-sub">本地 / WiFi / 云盘 / 书源</span>
+            </span>
+            <IconChevronRight size={18} stroke={1.5} className="li-icon" />
+          </button>
+          <button
+            className="list-item tap"
+            style={{ width: '100%', border: 'none', borderTop: '1px solid var(--divider)' }}
+            onClick={() => navigate('/data')}
+          >
+            <span className="li-icon">
+              <IconChartBar size={20} stroke={1.5} />
+            </span>
+            <span className="li-main">
+              <span className="li-title">阅读数据</span>
+              <span className="li-sub">时长 · 热力 · 进度</span>
             </span>
             <IconChevronRight size={18} stroke={1.5} className="li-icon" />
           </button>

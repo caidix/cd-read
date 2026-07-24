@@ -225,3 +225,60 @@
   color: var(--color-primary);
   font-weight: 600;
 }
+
+/* ============================================================
+   阅读后续功能 · 阅读页内组件定位（design-spec-reader.md §3）
+   ============================================================ */
+
+/* 阅读页交互层容器：TTS 条 / 搜索浮层 / 抽屉 的定位上下文 */
+.reader-content-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* TTS 条在正文底部铺满 */
+.tts-bar {
+  left: 0;
+  right: 0;
+}
+.tts-sentence {
+  border-radius: 4px;
+  padding: 0 2px;
+  transition: background var(--duration-fast) var(--ease-standard);
+}
+
+/* 全书搜索浮层铺满正文区 */
+.book-search {
+  position: absolute;
+  inset: 0;
+}
+.book-search .topnav {
+  position: relative;
+}
+.bs-item .li-sub {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 抽屉挂在阅读页内 */
+.drawer-mask,
+.drawer {
+  position: absolute;
+}
+.drawer-mask {
+  inset: 0;
+}
+.toc-list .toc-item,
+.bm-list .bm-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--divider);
+  background: transparent;
+  border-left: none;
+  border-right: none;
+  border-top: none;
+}

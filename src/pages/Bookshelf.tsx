@@ -8,6 +8,8 @@ import {
   IconCloud,
   IconBook,
   IconMoon,
+  IconCheck,
+  IconX,
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
 import { BookCard } from '@/components/BookCard'
@@ -27,10 +29,13 @@ const THEME_OPTIONS: { key: AppTheme; label: string; Icon: typeof IconSun }[] = 
 export function Bookshelf() {
   const navigate = useNavigate()
   const books = useBookStore((s) => s.books)
+  const removeBook = useBookStore((s) => s.removeBook)
   const theme = useSettingStore((s) => s.theme)
   const setTheme = useSettingStore((s) => s.setTheme)
 
   const [themeOpen, setThemeOpen] = useState(false)
+  const [batch, setBatch] = useState(false)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
   const topRef = useRef<HTMLDivElement>(null)
 
   // 点击空白处关闭主题浮层
@@ -45,62 +50,113 @@ export function Bookshelf() {
     return () => document.removeEventListener('click', onDocClick)
   }, [themeOpen])
 
-  // 当前主题对应的图标
+  // 进入批量模式时清空选择
+  useEffect(() => {
+    if (!batch) setSelected(new Set())
+  }, [batch])
+
+  const toggleSelect = (id: string) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+
   const CurrentThemeIcon =
     THEME_OPTIONS.find((t) => t.key === theme)?.Icon ?? IconSun
+
+  const batchBar = batch && (
+    <div className="batch-bar">
+      <button
+        className="tap icon-btn"
+        aria-label="取消"
+        onClick={() => setBatch(false)}
+      >
+        <IconX size={22} stroke={1.5} />
+      </button>
+      <span className="mid">已选 {selected.size} 项</span>
+      <button
+        className="tap icon-btn"
+        aria-label="全选"
+        onClick={() =>
+          setSelected(new Set(books.map((b) => b.id)))
+        }
+      >
+        <IconCheck size={22} stroke={1.5} />
+      </button>
+    </div>
+  )
 
   return (
     <div className="page">
       <AppBar
-        title="书架"
+        title={batch ? '选择书籍' : '书架'}
         right={
-          <>
-            <button
-              className="tap icon-btn"
-              aria-label="主题切换"
-              onClick={(e) => {
-                e.stopPropagation()
-                setThemeOpen((v) => !v)
-              }}
-            >
-              <CurrentThemeIcon size={22} stroke={1.5} />
-            </button>
-            <button
-              className="tap icon-btn"
-              aria-label="搜索"
-              onClick={() => navigate('/search')}
-            >
-              <IconSearch size={22} stroke={1.5} />
-            </button>
+          batch ? (
+            <></>
+          ) : (
+            <>
+              <button
+                className="tap icon-btn"
+                aria-label="主题切换"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setThemeOpen((v) => !v)
+                }}
+              >
+                <CurrentThemeIcon size={22} stroke={1.5} />
+              </button>
+              <button
+                className="tap icon-btn"
+                aria-label="搜索"
+                onClick={() => navigate('/search')}
+              >
+                <IconSearch size={22} stroke={1.5} />
+              </button>
+              <button
+                className="btn-text tap"
+                style={{ color: 'var(--color-primary)', fontSize: 14 }}
+                onClick={() => setBatch(true)}
+              >
+                选择
+              </button>
 
-            {/* 主题快捷浮层 */}
-            <div
-              className={`theme-popover ${themeOpen ? 'open' : ''}`}
-              ref={topRef}
-            >
-              {THEME_OPTIONS.map((t) => (
-                <div
-                  key={t.key}
-                  className={`theme-row tap ${theme === t.key ? 'active' : ''}`}
-                  onClick={() => {
-                    setTheme(t.key)
-                    setThemeOpen(false)
-                  }}
-                >
-                  <span className={`sw sw-${t.key}`}>
-                    <t.Icon size={13} stroke={1.5} />
-                  </span>
-                  {t.label}
-                </div>
-              ))}
-            </div>
-          </>
+              {/* 主题快捷浮层 */}
+              <div
+                className={`theme-popover ${themeOpen ? 'open' : ''}`}
+                ref={topRef}
+              >
+                {THEME_OPTIONS.map((t) => (
+                  <div
+                    key={t.key}
+                    className={`theme-row tap ${theme === t.key ? 'active' : ''}`}
+                    onClick={() => {
+                      setTheme(t.key)
+                      setThemeOpen(false)
+                    }}
+                  >
+                    <span className={`sw sw-${t.key}`}>
+                      <t.Icon size={13} stroke={1.5} />
+                    </span>
+                    {t.label}
+                  </div>
+                ))}
+              </div>
+            </>
+          )
         }
       />
 
+      {batchBar}
+
       <div className="page-body no-scrollbar">
         {/* 导入本地书籍入口 */}
-        <button className="import-entry tap" onClick={() => toast('导入功能开发中')}>
+        <button
+          className="import-entry tap"
+          onClick={() => navigate('/import')}
+        >
           <span className="import-entry-icon">
             <IconFolderPlus size={26} stroke={1.5} />
           </span>
@@ -121,15 +177,49 @@ export function Bookshelf() {
         ) : (
           <div className="book-grid">
             {books.map((book) => (
-              <BookCard
+              <div
                 key={book.id}
-                book={book}
-                onClick={() => navigate(`/book/${book.id}`)}
-              />
+                className={`book-card-wrap ${selected.has(book.id) ? 'selected' : ''}`}
+                onClick={() => {
+                  if (batch) toggleSelect(book.id)
+                  else navigate(`/book/${book.id}`)
+                }}
+              >
+                {batch && (
+                  <span className={`check ${selected.has(book.id) ? 'on' : ''}`}>
+                    {selected.has(book.id) && <IconCheck size={14} stroke={2} />}
+                  </span>
+                )}
+                <BookCard book={book} onClick={() => {}} />
+              </div>
             ))}
           </div>
         )}
       </div>
+
+      {batch && selected.size > 0 && (
+        <div className="batch-actions">
+          <button
+            className="btn btn-secondary tap"
+            onClick={() => {
+              selected.forEach((id) => removeBook(id))
+              setSelected(new Set())
+              toast('已删除所选书籍')
+            }}
+          >
+            删除
+          </button>
+          <button
+            className="btn btn-primary tap"
+            onClick={() => {
+              toast('已加入书架')
+              setSelected(new Set())
+            }}
+          >
+            完成（{selected.size}）
+          </button>
+        </div>
+      )}
     </div>
   )
 }
