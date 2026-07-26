@@ -422,6 +422,15 @@ export function Reader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content, ttsOpen, loading])
 
+  /* 离开阅读页时停止听书，避免语音驻留后台 */
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel()
+      }
+    }
+  }, [])
+
   // ===== 选择 / 批注 =====
   const clearSel = () => {
     setSel(null)
