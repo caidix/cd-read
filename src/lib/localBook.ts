@@ -46,8 +46,12 @@ export function parseLocalTxt(text: string): LocalChapter[] {
   return chapters
 }
 
-/** 读取本地文件并解析（默认 UTF-8） */
+/** 读取本地文件并解析（默认 UTF-8；epub 走专用解析器） */
 export async function parseLocalFile(file: File): Promise<LocalChapter[]> {
+  if (/\.epub$/i.test(file.name)) {
+    const { parseEpub } = await import('./epub')
+    return parseEpub(file)
+  }
   const text = await file.text()
   return parseLocalTxt(text)
 }

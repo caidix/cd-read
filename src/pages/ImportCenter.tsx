@@ -43,7 +43,7 @@ export function ImportCenter() {
           </span>
           <span className="import-entry-text">
             <span className="import-entry-title">导入本地书籍</span>
-            <span className="import-entry-sub">支持 txt / epub / PDF，本地优先不上传</span>
+            <span className="import-entry-sub">支持 txt / md / epub，本地优先不上传</span>
           </span>
           <IconChevronRight className="import-entry-arrow" size={20} stroke={1.5} />
         </button>

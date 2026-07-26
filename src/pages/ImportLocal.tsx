@@ -28,10 +28,10 @@ export function ImportLocal() {
   const pick = async (list: FileList | null) => {
     if (!list || list.length === 0) return
     const additions: PickedFile[] = Array.from(list)
-      .filter((f) => /\.(txt|md)$/i.test(f.name))
+      .filter((f) => /\.(txt|md|epub)$/i.test(f.name))
       .map((f) => ({ name: f.name, size: f.size, status: 'pending', chapters: 0 }))
     if (additions.length === 0) {
-      toast('仅支持 txt / md 文本文件')
+      toast('仅支持 txt / md / epub 文件')
       return
     }
     setFiles((prev) => [...prev, ...additions])
@@ -44,7 +44,7 @@ export function ImportLocal() {
       return
     }
     setBusy(true)
-    const pending = Array.from(input.files).filter((f) => /\.(txt|md)$/i.test(f.name))
+    const pending = Array.from(input.files).filter((f) => /\.(txt|md|epub)$/i.test(f.name))
     try {
       for (const file of pending) {
         const chapters = await parseLocalFile(file)
@@ -52,7 +52,7 @@ export function ImportLocal() {
         useLocalBookStore.getState().addLocalBook(id, chapters)
         useBookStore.getState().addLocalBook(
           id,
-          file.name.replace(/\.(txt|md)$/i, ''),
+          file.name.replace(/\.(txt|md|epub)$/i, ''),
           undefined,
           chapters,
         )
@@ -86,7 +86,7 @@ export function ImportLocal() {
         <input
           ref={fileRef}
           type="file"
-          accept=".txt,.md"
+          accept=".txt,.md,.epub"
           multiple
           hidden
           onChange={(e) => pick(e.target.files)}
@@ -96,7 +96,7 @@ export function ImportLocal() {
         </button>
 
         {files.length === 0 ? (
-          <StateView type="empty" text="还没有选择文件，支持 txt / md 文本" />
+          <StateView type="empty" text="还没有选择文件，支持 txt / md / epub" />
         ) : (
           <div className="section-head">
             <span>待导入（{files.length}）</span>
