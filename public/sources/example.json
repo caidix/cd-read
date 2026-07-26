@@ -1,0 +1,74 @@
+[
+  {
+    "id": "demo-utf8",
+    "name": "示例书源·UTF8（演示）",
+    "type": "novel",
+    "enabled": false,
+    "baseUrl": "https://www.example-novel.com",
+    "charset": "utf-8",
+    "_note": "演示用：请替换 baseUrl 与选择器为真实笔趣阁类站点，并启用后再搜索",
+    "search": {
+      "url": "https://www.example-novel.com/search?keyword={keyword}&page={page}",
+      "pageStart": 1,
+      "listItem": ".search-result li, .result-list > div",
+      "fields": {
+        "bookUrl": { "selector": "a", "attr": "href", "resolveUrl": true },
+        "title": { "selector": ".book-name, a", "text": true },
+        "author": { "selector": ".author", "text": true },
+        "cover": { "selector": "img", "attr": "src", "resolveUrl": true },
+        "intro": { "selector": ".intro", "text": true },
+        "latest": { "selector": ".latest-chapter", "text": true }
+      }
+    },
+    "catalog": {
+      "url": "{bookUrl}",
+      "fromDetail": true,
+      "listItem": "#list dl dd a, .chapter-list a, .catalog a",
+      "fields": {
+        "title": { "text": true },
+        "url": { "attr": "href", "resolveUrl": true }
+      }
+    },
+    "content": {
+      "content": "#content, .read-content, .chapter-content",
+      "remove": [".ad", "#ad", ".ads", "script", "style", ".tips", ".bottom-ad"],
+      "clean": { "trim": true, "mergeBlank": true, "paragraph": "\n\n" },
+      "nextPage": ".next-page a, a.next"
+    },
+    "order": 100
+  },
+  {
+    "id": "demo-gbk",
+    "name": "示例书源·GBK（演示）",
+    "type": "novel",
+    "enabled": false,
+    "baseUrl": "https://www.example-gbk.com",
+    "charset": "gbk",
+    "_note": "演示非 UTF-8 编码：fetcher 以 arraybuffer 读取并用 TextDecoder('gbk') 解码",
+    "search": {
+      "url": "https://www.example-gbk.com/search.php?keyword={keyword}",
+      "listItem": "li.book-item",
+      "fields": {
+        "bookUrl": { "selector": "a", "attr": "href", "resolveUrl": true },
+        "title": { "selector": "a", "text": true },
+        "author": { "selector": ".author", "text": true },
+        "cover": { "selector": "img", "attr": "src", "resolveUrl": true }
+      }
+    },
+    "catalog": {
+      "url": "{bookUrl}",
+      "fromDetail": true,
+      "listItem": "#list a, .listmain a",
+      "fields": {
+        "title": { "text": true },
+        "url": { "attr": "href", "resolveUrl": true }
+      }
+    },
+    "content": {
+      "content": "#content, #BookText",
+      "remove": [".ad", "script", "style"],
+      "clean": { "trim": true, "mergeBlank": true }
+    },
+    "order": 200
+  }
+]

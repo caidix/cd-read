@@ -51,3 +51,37 @@ function validateSource(raw: unknown): SourceConfig {
 export function serializeSource(source: SourceConfig): string {
   return yaml.dump(source, { indent: 2, lineWidth: 120 })
 }
+
+/**
+ * 解析书源集合（订阅拉取入口）
+ * 兼容单对象与数组；数组按元素逐个校验，跳过非法项并汇总告警。
+ */
+export function parseSourceConfigs(text: string): SourceConfig[] {
+  const trimmed = text.trim()
+  let raw: unknown
+  try {
+    raw =
+      trimmed.startsWith('{') || trimmed.startsWith('[')
+        ? JSON5.parse(trimmed)
+        : yaml.load(trimmed)
+  } catch {
+    throw new Error('解析失败：不是合法的 JSON / YAML 配置')
+  }
+  const list = Array.isArray(raw) ? raw : [raw]
+  const out: SourceConfig[] = []
+  const errors: string[] = []
+  list.forEach((item, i) => {
+    try {
+      out.push(validateSource(item))
+    } catch (e) {
+      errors.push(`第 ${i + 1} 项：${e instanceof Error ? e.message : '非法'}`)
+    }
+  })
+  if (out.length === 0) {
+    throw new Error(`未解析到合法书源：${errors.join('；')}`)
+  }
+  if (errors.length) {
+    console.warn('[source] 部分书源跳过：', errors.join('；'))
+  }
+  return out
+}

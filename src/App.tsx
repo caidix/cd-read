@@ -9,6 +9,7 @@ import {
 import { BottomTab } from '@/components/BottomTab'
 import { ToastHost } from '@/components/Toast'
 import { useSettingStore } from '@/store/useSettingStore'
+import { useSourceStore } from '@/store/useSourceStore'
 import { Bookshelf } from '@/pages/Bookshelf'
 import { Search } from '@/pages/Search'
 import { BookDetail } from '@/pages/BookDetail'
@@ -34,6 +35,14 @@ function Shell() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
+
+  // 启动后自动刷新书源订阅（仅在有订阅时触发；原生端走 CapacitorHttp 绕过 CORS）
+  useEffect(() => {
+    const subs = useSourceStore.getState().subscriptions
+    if (subs.length) {
+      useSourceStore.getState().refreshSubscriptions()
+    }
+  }, [])
 
   // 阅读页为沉浸式全屏，隐藏底部 Tab
   const hideTab = location.pathname.startsWith('/read/')
