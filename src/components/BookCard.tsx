@@ -31,6 +31,7 @@ export function BookCard({ book, onClick }: BookCardProps) {
           </div>
         )}
         {!showCover && <span className="cover-title">{book.title}</span>}
+        {book.hasUpdate && <span className="update-dot" aria-label="有更新" />}
       </div>
 
       <div className="book-meta">

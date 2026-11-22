@@ -104,7 +104,7 @@ export function ImportLocal() {
         )}
 
         {files.map((f) => (
-          <div key={f.name} className="list-item card" style={{ marginTop: 10 }}>
+          <div key={f.name} className="list-item card import-file-item" style={{ marginTop: 10 }}>
             <span className="li-icon">
               <IconFileText size={20} stroke={1.5} />
             </span>

@@ -16,6 +16,9 @@ export default defineConfig({
   },
   build: {
     target: 'es2019',
+    // 本地构建工具链（safe-delete）对目录 trash 有路径 bug，禁用自动清空以稳定构建；
+    // dist 残留旧产物无害（index.html 始终指向最新 hash，且 dist 已被 .gitignore 忽略）。
+    emptyOutDir: false,
     chunkSizeWarningLimit: 1500,
     // 拆分 vendor，避免单包过大
     rollupOptions: {

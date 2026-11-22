@@ -40,3 +40,12 @@ Thumbs.db
 .idea/
 .vscode/
 *.sublime-*
+
+# ===== AI 本地记忆（不进 git，互不干扰）=====
+.codebuddy/memory/
+.workbuddy/memory/
+
+# ===== 临时 / 产物 =====
+tmp/
+# 视觉抽检用的无头浏览器 harness（临时 html/png，不进构建也不进 git）
+.tmp/

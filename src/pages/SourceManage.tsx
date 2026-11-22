@@ -15,8 +15,9 @@ import { Switch } from '@/components/Switch'
 import { StateView } from '@/components/StateView'
 import { toast } from '@/components/Toast'
 import { useSourceStore } from '@/store/useSourceStore'
-import { parseSourceConfig, serializeSource } from '@/services/sourceCodec'
+import { parseSourceConfigs, serializeSource } from '@/services/sourceCodec'
 import type { SourceConfig } from '@/types'
+import { isLegadoPostSearch } from '@/lib/legadoRule'
 
 /** 相对时间格式化（订阅更新时间） */
 function fmtAgo(ts: number): string {
@@ -41,6 +42,7 @@ export function SourceManage() {
   const removeSubscription = useSourceStore((s) => s.removeSubscription)
   const refreshSubscriptions = useSourceStore((s) => s.refreshSubscriptions)
   const importSources = useSourceStore((s) => s.importSources)
+  const clearAllSources = useSourceStore((s) => s.clearAllSources)
 
   const [subUrl, setSubUrl] = useState('')
   const [subLoading, setSubLoading] = useState(false)
@@ -67,6 +69,8 @@ export function SourceManage() {
     setSubLoading(true)
     try {
       await refreshSubscriptions()
+    } catch {
+      /* 失败原因已在 refreshSubscriptions 内 toast */
     } finally {
       setSubLoading(false)
     }
@@ -86,6 +90,7 @@ export function SourceManage() {
   const [importOpen, setImportOpen] = useState(false)
   const [draft, setDraft] = useState('')
   const [err, setErr] = useState('')
+  const [clearConfirm, setClearConfirm] = useState(false)
 
   const editTarget = sources.find((s) => s.id === editId) ?? null
 
@@ -97,7 +102,7 @@ export function SourceManage() {
 
   const openImport = () => {
     setDraft(
-      '# 在此粘贴书源 YAML / JSON 配置\n# 字段：id, name, type, baseUrl, search, catalog, content\n',
+      '# 在此粘贴书源 YAML / JSON 配置\n# 也支持直接粘贴「阅读 App（Legado）」书源 JSON（单个或数组，大包直接粘进来即可）\n# 内置格式字段：id, name, type, baseUrl, search, catalog, content\n# Legado 格式：bookSourceName, bookSourceUrl, searchUrl, ruleSearch, ruleToc, ruleContent\n',
     )
     setErr('')
     setImportOpen(true)
@@ -105,17 +110,27 @@ export function SourceManage() {
 
   const saveDraft = () => {
     try {
-      const parsed = parseSourceConfig(draft)
+      // 支持单个或 Legado 数组（与订阅路径一致），避免大包书源被「检测到多个」拦截
+      const list = parseSourceConfigs(draft)
       if (importOpen) {
-        if (sources.some((s) => s.id === parsed.id)) {
-          setErr('已存在相同 id 的书源')
+        let added = 0
+        for (const item of list) {
+          if (sources.some((s) => s.id === item.id)) continue
+          addSource(item)
+          added += 1
+        }
+        if (added === 0) {
+          setErr('没有新增（全部重复或已存在）')
           return
         }
-        addSource(parsed)
-        toast('书源已导入')
+        toast(`已导入 ${added} 个书源`)
       } else if (editId) {
+        if (list.length > 1) {
+          setErr('编辑模式下请粘贴单个书源')
+          return
+        }
         // 保持 id 不变，仅更新其余字段
-        const { id: _omit, ...rest } = parsed
+        const { id: _omit, ...rest } = list[0]
         updateSource(editId, rest)
         toast('书源已更新')
       }
@@ -147,6 +162,15 @@ export function SourceManage() {
       <div className="page-body no-scrollbar">
         <div className="section-head">
           <span>已启用小说源：{novelCount} 个</span>
+          {sources.length > 0 && (
+            <button
+              className="btn btn-sm btn-danger tap"
+              style={{ marginLeft: 'auto' }}
+              onClick={() => setClearConfirm(true)}
+            >
+              清空全部
+            </button>
+          )}
         </div>
 
         {sources.length === 0 ? (
@@ -159,7 +183,7 @@ export function SourceManage() {
                   <IconAdjustmentsHorizontal size={20} stroke={1.5} />
                 </span>
                 <span className="li-main">
-                  <span className="li-title">
+                  <span className="li-title li-title-wrap">
                     {s.name}
                     <span
                       className={`tag ${s.type === 'novel' ? 'tag-mint' : 'tag-neutral'}`}
@@ -167,6 +191,21 @@ export function SourceManage() {
                     >
                       {s.type === 'novel' ? '小说' : '视频'}
                     </span>
+                    {s.engine === 'legado' && (
+                      <span className="tag tag-neutral" style={{ marginLeft: 6 }}>
+                        Legado
+                      </span>
+                    )}
+                    {s.legado?.hasUnsupported && (
+                      <span className="tag tag-warning" style={{ marginLeft: 6 }}>
+                        部分规则暂不支持
+                      </span>
+                    )}
+                    {isLegadoPostSearch(s.legado?.searchUrl ?? '') && (
+                      <span className="tag tag-neutral" style={{ marginLeft: 6 }}>
+                        POST·JSON
+                      </span>
+                    )}
                   </span>
                   <span className="li-sub">{s.baseUrl}</span>
                 </span>
@@ -308,8 +347,8 @@ export function SourceManage() {
       {/* 新增 / 编辑源面板 */}
       {(importOpen || editId) && (
         <>
-          <div className="mask" onClick={() => { setImportOpen(false); setEditId(null) }} />
-          <div className="sheet">
+          <div className="sheet-mask open" onClick={() => { setImportOpen(false); setEditId(null) }} />
+          <div className="sheet open">
             <div className="sheet-grip" />
             <div className="sheet-title">{importOpen ? '导入书源' : '编辑书源'}</div>
             <div className="field">
@@ -336,6 +375,36 @@ export function SourceManage() {
             </div>
           </div>
         </>
+      )}
+
+      {/* 清空全部源二次确认 */}
+      {clearConfirm && (
+        <div className="confirm-mask" onClick={() => setClearConfirm(false)}>
+          <div className="confirm-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="confirm-title">清空全部书源</div>
+            <div className="confirm-text">
+              将移除全部用户导入的书源与订阅链接，并重置回内置示例源。此操作不可撤销，之后可重新导入或「加载示例」。
+            </div>
+            <div className="confirm-actions">
+              <button
+                className="btn btn-secondary tap"
+                onClick={() => setClearConfirm(false)}
+              >
+                取消
+              </button>
+              <button
+                className="btn btn-danger tap"
+                onClick={() => {
+                  clearAllSources()
+                  setClearConfirm(false)
+                  toast('已清空全部书源')
+                }}
+              >
+                清空
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )

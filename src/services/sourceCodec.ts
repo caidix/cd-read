@@ -1,6 +1,7 @@
 import yaml from 'js-yaml'
 import JSON5 from 'json5'
 import type { SourceConfig } from '@/types'
+import { isLegadoFormat, parseLegadoSources } from '../lib/legadoCodec'
 
 /**
  * 书源配置编解码
@@ -11,6 +12,15 @@ const REQUIRED = ['id', 'name', 'type', 'baseUrl', 'search', 'catalog', 'content
 
 export function parseSourceConfig(text: string): SourceConfig {
   const trimmed = text.trim()
+  // 优先识别 Legado（阅读 App）书源格式
+  if (isLegadoFormat(trimmed)) {
+    const list = parseLegadoSources(trimmed)
+    if (list.length === 0) throw new Error('未解析到合法 Legado 书源')
+    if (list.length > 1) {
+      throw new Error('检测到多个 Legado 书源，请使用「批量导入 / 订阅」入口')
+    }
+    return list[0]
+  }
   let raw: unknown
   try {
     raw =
@@ -58,6 +68,10 @@ export function serializeSource(source: SourceConfig): string {
  */
 export function parseSourceConfigs(text: string): SourceConfig[] {
   const trimmed = text.trim()
+  // 优先识别 Legado（阅读 App）书源格式（数组 / 包装对象均支持）
+  if (isLegadoFormat(trimmed)) {
+    return parseLegadoSources(trimmed)
+  }
   let raw: unknown
   try {
     raw =

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { StoreApi } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { localForageStorage } from '@/lib/storage'
 import { fetchHtml } from '@/lib/fetcher'
@@ -7,6 +8,20 @@ import { mergeSources } from '@/lib/sourceMerge'
 import { toast } from '@/components/Toast'
 import type { SourceConfig } from '@/types'
 import { builtinSources } from '@/config/sources'
+
+/** 内置示例源 id（用于兼容升级前已持久化、尚未带 builtin 标记的旧数据） */
+const BUILTIN_IDS = new Set(builtinSources.map((s) => s.id))
+/** 是否内置示例源：新数据看 builtin 标记，旧数据看 id 命中 */
+const isBuiltin = (s: SourceConfig): boolean => s.builtin === true || BUILTIN_IDS.has(s.id)
+/** 移除全部内置示例源；返回是否实际删除了内容 */
+const purgeBuiltinSources = (
+  set: StoreApi<SourceState>['setState'],
+  get: StoreApi<SourceState>['getState'],
+): boolean => {
+  if (!get().sources.some((s) => isBuiltin(s))) return false
+  set((s) => ({ sources: s.sources.filter((x) => !isBuiltin(x)) }))
+  return true
+}
 
 /** 书源订阅：粘贴一个书源仓库 URL（JSON / YAML 数组），一键拉取并合并 */
 export interface SourceSubscription {
@@ -29,6 +44,8 @@ interface SourceState {
   refreshSubscriptions: () => Promise<void>
   /** 直接合并一段书源文本（示例 / 批量粘贴），不触发网络 */
   importSources: (text: string) => void
+  /** 一键清空：移除全部用户导入源与订阅，重置回内置示例源 */
+  clearAllSources: () => void
 }
 
 export const useSourceStore = create<SourceState>()(
@@ -38,8 +55,11 @@ export const useSourceStore = create<SourceState>()(
       sources: builtinSources,
       subscriptions: [],
 
-      addSource: (source) =>
-        set((s) => ({ sources: [...s.sources, source] })),
+      addSource: (source) => {
+        set((s) => ({ sources: [...s.sources, source] }))
+        // 导入真实（非示例）单源后，清理内置示例源
+        if (!isBuiltin(source)) purgeBuiltinSources(set, get)
+      },
       updateSource: (id, patch) =>
         set((s) => ({
           sources: s.sources.map((x) => (x.id === id ? { ...x, ...patch } : x)),
@@ -73,6 +93,7 @@ export const useSourceStore = create<SourceState>()(
         const subs = get().subscriptions
         if (subs.length === 0) return
         let ok = 0
+        let lastErr = ''
         for (const sub of subs) {
           try {
             const text = await fetchHtml(sub.url)
@@ -85,18 +106,40 @@ export const useSourceStore = create<SourceState>()(
             }))
             ok += 1
           } catch (e) {
+            lastErr = e instanceof Error ? e.message : String(e)
             console.warn(`[subscription] 刷新失败 ${sub.url}:`, e)
           }
         }
-        if (ok === 0) toast('订阅同步失败，请检查链接或网络')
-        else if (ok < subs.length) toast(`已同步 ${ok}/${subs.length}，部分订阅失败`)
-        else toast('订阅已刷新')
+        if (ok === 0) {
+          // 全部失败：抛出真实原因，便于用户定位（CORS / 链接失效 / 格式错误）
+          const msg = lastErr ? `订阅同步失败：${lastErr}` : '订阅同步失败，请检查链接或网络'
+          throw new Error(msg)
+        }
+        const purged = purgeBuiltinSources(set, get)
+        const base =
+          ok < subs.length ? `已同步 ${ok}/${subs.length}，部分订阅失败` : '订阅已刷新'
+        toast(purged ? `${base}，已移除内置示例源` : base)
       },
+
+      clearAllSources: () =>
+        set({ sources: [...builtinSources], subscriptions: [] }),
 
       importSources: (text) => {
         const list = parseSourceConfigs(text)
+        if (list.length === 0) {
+          toast('未识别到有效书源')
+          return
+        }
         set((s) => ({ sources: mergeSources(s.sources, list) }))
-        toast(`已合并 ${list.length} 个书源`)
+        // 仅当本次导入包含真实（非示例）源时，清理内置示例源；
+        // 若只导入了示例源（如「加载示例」演示按钮），则保留不删。
+        const importedReal = list.some((s) => !isBuiltin(s))
+        if (importedReal) {
+          const purged = purgeBuiltinSources(set, get)
+          toast(`已合并 ${list.length} 个书源${purged ? '，已移除内置示例源' : ''}`)
+        } else {
+          toast(`已加载 ${list.length} 个示例源（演示）`)
+        }
       },
     }),
     {

@@ -9,6 +9,7 @@ import {
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
 import { StateView } from '@/components/StateView'
+import { SkeletonList } from '@/components/Skeleton'
 import { toast } from '@/components/Toast'
 import { useSourceStore } from '@/store/useSourceStore'
 import { useBookStore } from '@/store/useBookStore'
@@ -121,7 +122,7 @@ export function ImportSource() {
         </div>
 
         {loading ? (
-          <StateView type="loading" />
+          <SkeletonList rows={4} card />
         ) : error ? (
           <StateView type="error" onRetry={() => runSearch(keyword)} />
         ) : !searched ? (

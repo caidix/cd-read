@@ -11,6 +11,10 @@ const DEFAULT_SETTINGS: ReaderSettings = {
   fontFamily: 'system',
   padding: 20,
   brightness: 1,
+  pageAnim: 'slide',
+  ttsVoice: '',
+  ttsRate: 1,
+  autoReadSeconds: 8,
 }
 
 interface ReaderState extends ReaderSettings {

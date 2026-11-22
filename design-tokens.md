@@ -40,7 +40,7 @@
 :root {
   --text-primary: #1A1A1A;   /* 一级正文 */
   --text-secondary: #666666; /* 二级辅助 */
-  --text-tertiary: #999999;  /* 三级弱提示 */
+  --text-tertiary: #737373;  /* 三级弱提示 */
   --text-placeholder: #CCCCCC; /* 占位文字 */
 }
 ```
@@ -61,7 +61,7 @@
   --divider-strong: #E2E5EA;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #737373;
   --text-placeholder: #CCCCCC;
 }
 
@@ -74,7 +74,7 @@
   --divider-strong: #DDE0E5;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #6F7073;
   --text-placeholder: #CCCCCC;
 }
 
@@ -87,7 +87,7 @@
   --divider-strong: #DBD0B5;
   --text-primary: #3D3528;   /* 暖调深，符合护眼 */
   --text-secondary: #6B6354;
-  --text-tertiary: #8A8170;
+  --text-tertiary: #6E6555;
   --text-placeholder: #B5AC9A;
 }
 
@@ -100,7 +100,7 @@
   --divider-strong: #38383D;
   --text-primary: #ECECEC;
   --text-secondary: #9A9A9A;
-  --text-tertiary: #6E6E6E;
+  --text-tertiary: #8A8A8A;
   --text-placeholder: #4A4A4A;
   --color-primary-soft: #1E2A45; /* 暗色下主色浅底需压暗 */
 }

@@ -30,7 +30,7 @@
   /* —— 文字四阶（默认值，主题块内覆盖） —— */
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #737373;
   --text-placeholder: #CCCCCC;
 
   /* —— 排版 —— */
@@ -42,6 +42,8 @@
   --fs-body: 15px;
   --fs-caption: 13px;
   --fs-label: 12px;
+  /* 输入框专用：iOS 在 <16px 时会自动缩放页面，不可并入 --fs-body */
+  --fs-input: 16px;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
@@ -78,10 +80,21 @@
   /* —— 遮罩 —— */
   --mask-bg: rgba(15, 16, 20, 0.4);
 
-  /* —— 阅读热力令牌（月历热力 / 进度聚合，主题感知） —— */
-  --heat-0: var(--bg-card);
+  /* —— 按下态底色（跨主题，用于 :active 反馈） —— */
+  --bg-hover: rgba(26, 26, 26, 0.06);
+  /* —— 危险操作按下态底（四主题映射，替代硬编码浅粉） —— */
+  --color-error-soft-active: #f2dcd8;
+
+  /* —— 阅读热力令牌（月历热力 / 进度聚合，主题感知） ——
+     注意：自定义属性里的 var() 会在「声明所在元素」即 :root 完成替换，
+     所以这里的 var(--divider) / var(--bg-card) 只会取到 light 的值。
+     sepia / dark 必须各自重新声明 --heat-0（见对应主题块），否则会把浅灰带进暖色/暗色主题。
+     亮度方向：light/frost/sepia 等级越高越深；dark 等级越高越亮。 */
+  --heat-0: color-mix(in srgb, var(--divider) 50%, var(--bg-card));
   --heat-1: var(--color-primary-soft);
-  --heat-2: var(--color-mint-soft);
+  /* mint-soft 单独用作 2 级时比 1 级还亮（实测亮度 0.893 > 0.876），
+     掺入 mint 把 2 级压暗一档，恢复「等级越高越重」的单调性 */
+  --heat-2: color-mix(in srgb, var(--color-mint) 25%, var(--color-mint-soft));
   --heat-3: var(--color-mint);
   --heat-4: var(--color-primary);
 }
@@ -96,7 +109,7 @@
   --divider-strong: #E2E5EA;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #737373;
   --text-placeholder: #CCCCCC;
   --color-primary-soft: #EAF1FF;
 }
@@ -110,7 +123,7 @@
   --divider-strong: #DDE0E5;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #6F7073;
   --text-placeholder: #CCCCCC;
   --color-primary-soft: #EAF1FF;
 }
@@ -124,9 +137,15 @@
   --divider-strong: #DBD0B5;
   --text-primary: #3D3528;
   --text-secondary: #6B6354;
-  --text-tertiary: #8A8170;
+  --text-tertiary: #6E6555;
   --text-placeholder: #B5AC9A;
-  --color-primary-soft: #EAF1FF;
+  --color-primary-soft: #E5E8EC;
+  --bg-hover: rgba(61, 53, 40, 0.07);
+  --color-error-soft-active: #f3dad2;
+
+  /* 热力：:root 里的 var() 已按 light 值冻结，这里用 sepia 自身令牌重新解析 */
+  --heat-0: color-mix(in srgb, var(--divider) 50%, var(--bg-card));
+  --heat-1: var(--color-primary-soft);
 }
 
 /* ===== 纯黑暗黑 ===== */
@@ -138,13 +157,16 @@
   --divider-strong: #38383D;
   --text-primary: #ECECEC;
   --text-secondary: #9A9A9A;
-  --text-tertiary: #6E6E6E;
+  --text-tertiary: #8A8A8A;
   --text-placeholder: #4A4A4A;
   --color-primary-soft: #1E2A45;
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --color-error-soft-active: #3a2422;
   --shadow-card-hover: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.45);
 
   /* 暗色下热力令牌用 color-mix 降饱和，避免亮白方块刺眼 */
+  --heat-0: color-mix(in srgb, var(--divider) 50%, var(--bg-card));
   --heat-1: #1E2A45;
   --heat-2: color-mix(in srgb, var(--color-mint) 26%, var(--bg-card));
   --heat-3: color-mix(in srgb, var(--color-mint) 52%, var(--bg-card));
@@ -172,7 +194,7 @@
   --divider-strong: #E2E5EA;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #737373;
   --text-placeholder: #CCCCCC;
   --color-primary-soft: #EAF1FF;
 }
@@ -192,7 +214,7 @@
   --divider-strong: #DDE0E5;
   --text-primary: #1A1A1A;
   --text-secondary: #666666;
-  --text-tertiary: #999999;
+  --text-tertiary: #6F7073;
   --text-placeholder: #CCCCCC;
   --color-primary-soft: #EAF1FF;
 }
@@ -212,9 +234,9 @@
   --divider-strong: #DBD0B5;
   --text-primary: #3D3528;
   --text-secondary: #6B6354;
-  --text-tertiary: #8A8170;
+  --text-tertiary: #6E6555;
   --text-placeholder: #B5AC9A;
-  --color-primary-soft: #EAF1FF;
+  --color-primary-soft: #E5E8EC;
 }
 
 /* 阅读暗黑 */
@@ -232,13 +254,14 @@
   --divider-strong: #38383D;
   --text-primary: #ECECEC;
   --text-secondary: #9A9A9A;
-  --text-tertiary: #6E6E6E;
+  --text-tertiary: #8A8A8A;
   --text-placeholder: #4A4A4A;
   --color-primary-soft: #1E2A45;
   --shadow-card-hover: 0 2px 12px rgba(0, 0, 0, 0.35);
   --shadow-float: 0 6px 24px rgba(0, 0, 0, 0.45);
 
   /* 暗色下热力令牌用 color-mix 降饱和，避免亮白方块刺眼 */
+  --heat-0: color-mix(in srgb, var(--divider) 50%, var(--bg-card));
   --heat-1: #1E2A45;
   --heat-2: color-mix(in srgb, var(--color-mint) 26%, var(--bg-card));
   --heat-3: color-mix(in srgb, var(--color-mint) 52%, var(--bg-card));

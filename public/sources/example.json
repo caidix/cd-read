@@ -32,6 +32,21 @@
     "content": {
       "content": "#content, .read-content, .chapter-content",
       "remove": [".ad", "#ad", ".ads", "script", "style", ".tips", ".bottom-ad"],
+      "replace": [
+        ["最新章节.*?请收藏本页", ""],
+        ["手机阅读请访问.*", ""],
+        ["天才一秒记住.*", ""]
+      ],
+      "removeText": [
+        "请收藏本站",
+        "求月票",
+        "求推荐票",
+        "本章未完",
+        "PS：",
+        "ps：",
+        "作者感言",
+        "本书首发"
+      ],
       "clean": { "trim": true, "mergeBlank": true, "paragraph": "\n\n" },
       "nextPage": ".next-page a, a.next"
     },

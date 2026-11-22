@@ -46,6 +46,13 @@ export function decodeEntities(text: string): string {
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
 }
 
+/** 规范化书名：去标点空白，便于跨源匹配 */
+export function normalizeTitle(s: string): string {
+  return (s || '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+    .toLowerCase()
+}
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value))
 }

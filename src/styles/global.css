@@ -110,6 +110,40 @@ ol {
   }
 }
 
+/* ===== 入场动画（对齐原型 cd-read-prototype.html:542-544） =====
+   这三个 keyframes 此前被 components.css 引用但从未定义，导致 .tts-bar /
+   .sel-toolbar / .note-bubble / .book-search 的入场动画一直没生效。 */
+@keyframes page-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes panel-slide-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 /* 点击微缩放反馈（全局统一） */
 .tap {
   transition: transform var(--duration-fast) var(--ease-standard);
@@ -173,4 +207,32 @@ ol {
   -webkit-overflow-scrolling: touch;
   /* 对齐原型 .scroll 容器：统一内容安全边距 */
   padding: 4px 16px 24px;
+}
+
+/* ===== 选中文本（未定义时暗色/护眼下会跳系统亮蓝） ===== */
+::selection {
+  background: var(--color-primary);
+  /* intentional：主色上的白字，四主题恒定 */
+  color: #fff;
+}
+
+/* ===== 键盘焦点可见（WCAG 2.4.7，此前全站 0 处 :focus-visible） ===== */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+/* ===== 尊重系统「减弱动态效果」（此前全站 0 处 reduce 查询） ===== */
+/* 本块 !important 是 prefers-reduced-motion 的正当用法，项目全局 !important 仅此一处 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

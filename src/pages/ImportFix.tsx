@@ -178,7 +178,7 @@ export function ImportFix() {
         ) : (
           files.map((f) => (
             <div key={f.name} className="card" style={{ marginTop: 16, padding: 'var(--space-lg)' }}>
-              <div className="list-item" style={{ padding: 0 }}>
+              <div className="list-item import-file-item" style={{ padding: 0 }}>
                 <span className="li-icon">
                   <IconFileText size={20} stroke={1.5} />
                 </span>

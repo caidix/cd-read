@@ -20,7 +20,7 @@ export interface FetchOptions {
   /** 页面编码，默认 utf-8；gbk 站点自动解码 */
   charset?: string
   method?: 'GET' | 'POST'
-  data?: Record<string, unknown>
+  data?: Record<string, unknown> | string
   timeout?: number
 }
 
@@ -66,12 +66,27 @@ async function axiosFetch(
   isTextCharset: boolean,
   charset: string,
 ): Promise<string> {
+  // 浏览器 XHR 禁止脚本设置这些头，axios 设置会触发 "Refused to set unsafe header" 警告。
+  // 这些头在 Web 端由浏览器自动处理（UA 自动带、Referer 由导航策略控制），原生端才真正生效，故 Web 端剥离。
+  const FORBIDDEN_WEB_HEADERS = new Set([
+    'User-Agent',
+    'Referer',
+    'Accept-Encoding',
+    'Host',
+    'Connection',
+    'Origin',
+    'Content-Length',
+  ])
+  const webHeaders: Record<string, string> = {}
+  for (const [k, v] of Object.entries(buildHeaders(opts))) {
+    if (!FORBIDDEN_WEB_HEADERS.has(k)) webHeaders[k] = v
+  }
   const config: Parameters<typeof axios.request>[0] = {
     url: rawUrl,
     method: opts.method ?? 'GET',
     data: opts.data,
     timeout: opts.timeout ?? 15000,
-    headers: buildHeaders(opts),
+    headers: webHeaders,
   }
   if (isTextCharset) {
     config.responseType = 'text'

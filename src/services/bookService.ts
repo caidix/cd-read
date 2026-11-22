@@ -1,8 +1,14 @@
 import { fetchHtml } from '@/lib/fetcher'
 import { parseList, parseContent, parseNextPage } from '@/lib/parser'
 import { getCachedChapter, setCachedChapter, getCachedCatalog, setCachedCatalog } from '@/lib/storage'
-import { buildBookId } from '@/lib/utils'
+import { buildBookId, normalizeTitle } from '@/lib/utils'
 import type { SourceConfig, BookSearchItem, ChapterItem } from '@/types'
+import {
+  legadoSearchBooks,
+  legadoGetCatalog,
+  legadoGetChapterContent,
+  legadoFindAltSources,
+} from './legadoBookService'
 
 /** 占位符替换：{keyword} {page} {bookUrl} */
 function fillTemplate(url: string, vars: Record<string, string | number>): string {
@@ -17,11 +23,8 @@ function fetchOpts(source: SourceConfig) {
   }
 }
 
-/**
- * 多书源并发搜索
- * 每个启用的小说源独立请求，单源失败不影响整体，结果聚合返回。
- */
-export async function searchBooks(
+/** 内置 CSS 引擎：多书源并发搜索 */
+async function searchBooksCss(
   keyword: string,
   sources: SourceConfig[],
 ): Promise<BookSearchItem[]> {
@@ -56,11 +59,30 @@ export async function searchBooks(
   return results.flat()
 }
 
+/**
+ * 多书源并发搜索（CSS 引擎 + Legado 引擎统一入口）
+ * 每个启用的小说源独立请求，单源失败不影响整体，结果聚合返回。
+ */
+export async function searchBooks(
+  keyword: string,
+  sources: SourceConfig[],
+): Promise<BookSearchItem[]> {
+  const css = sources.filter((s) => s.engine !== 'legado')
+  const legado = sources.filter((s) => s.engine === 'legado')
+  const [cssRes, legadoRes] = await Promise.all([
+    searchBooksCss(keyword, css),
+    legadoSearchBooks(keyword, legado),
+  ])
+  return [...cssRes, ...legadoRes]
+}
+
 /** 获取目录（章节列表），优先命中本地缓存以支持离线阅读 */
 export async function getCatalog(
   source: SourceConfig,
   bookUrl: string,
 ): Promise<ChapterItem[]> {
+  if (source.engine === 'legado') return legadoGetCatalog(source, bookUrl)
+
   const bookId = buildBookId(source.id, bookUrl)
   const cached = await getCachedCatalog(bookId)
   if (cached && cached.length) return cached
@@ -86,6 +108,8 @@ export async function getChapterContent(
   bookId: string,
   chapter: ChapterItem,
 ): Promise<string> {
+  if (source.engine === 'legado') return legadoGetChapterContent(source, bookId, chapter)
+
   const cached = await getCachedChapter(bookId, chapter.index)
   if (cached) return cached
 
@@ -107,4 +131,97 @@ export async function getChapterContent(
 
   await setCachedChapter(bookId, chapter.index, text)
   return text
+}
+
+/** 规范化书名：去标点空白，便于跨源匹配（实现见 @/lib/utils） */
+export { normalizeTitle }
+
+/**
+ * 批量缓存整本书：拉取目录后逐章获取正文（写入本地缓存）。
+ * onProgress(done, total) 用于 UI 进度展示；返回总章节数。
+ */
+export async function cacheBook(
+  source: SourceConfig,
+  bookUrl: string,
+  bookId: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<number> {
+  const catalog = await getCatalog(source, bookUrl)
+  let done = 0
+  for (const ch of catalog) {
+    await getChapterContent(source, bookId, ch)
+    done += 1
+    onProgress?.(done, catalog.length)
+  }
+  return catalog.length
+}
+
+/**
+ * 检查书籍是否有新章节：重新拉取目录并返回最新章节数。
+ * 调用方对比 BookShelfItem.totalChapters 判定是否有更新。
+ */
+export async function checkBookUpdate(
+  source: SourceConfig,
+  bookUrl: string,
+): Promise<number> {
+  const list = await getCatalog(source, bookUrl)
+  return list.length
+}
+
+/**
+ * 跨书源匹配同书：用书名在所有启用小说源搜索，按书名相似度过滤。
+ * 排除当前源（excludeSourceId），返回可换源候选。
+ */
+export async function findAltSources(
+  title: string,
+  sources: SourceConfig[],
+  excludeSourceId: string,
+): Promise<BookSearchItem[]> {
+  const target = normalizeTitle(title)
+  if (!target) return []
+
+  const active = sources.filter(
+    (s) => s.enabled && s.type === 'novel' && s.id !== excludeSourceId,
+  )
+  const tasks = active.map(async (src): Promise<BookSearchItem[]> => {
+    if (src.engine === 'legado') return legadoFindAltSources(title, [src], excludeSourceId)
+
+    try {
+      const url = fillTemplate(src.search.url, {
+        keyword: encodeURIComponent(title),
+        page: src.search.pageStart ?? 1,
+      })
+      const html = await fetchHtml(url, fetchOpts(src))
+      const rows = parseList(html, src.search, url)
+      return rows
+        .map((r) => ({
+          sourceId: src.id,
+          sourceName: src.name,
+          bookUrl: r.bookUrl,
+          title: r.title,
+          author: r.author,
+          cover: r.cover,
+          intro: r.intro,
+          latest: r.latest,
+        }))
+        .filter((b) => {
+          if (!b.bookUrl || !b.title) return false
+          const n = normalizeTitle(b.title)
+          if (!n) return false
+          return n.includes(target) || target.includes(n)
+        })
+    } catch (e) {
+      console.warn(`[alt] 书源「${src.name}」匹配失败:`, e)
+      return []
+    }
+  })
+  const merged = (await Promise.all(tasks)).flat()
+  // 按 bookUrl 去重
+  const seen = new Set<string>()
+  return merged.filter((b) => {
+    const k = `${b.sourceId}::${b.bookUrl}`
+    if (seen.has(k)) return false
+    seen.add(k)
+    return true
+  })
 }

@@ -5,32 +5,20 @@ import {
   IconFolderPlus,
   IconTrash,
   IconBook,
-  IconSun,
-  IconCloud,
-  IconMoon,
   IconChartBar,
   IconChevronRight,
+  IconAdjustments,
+  IconBookmark,
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
-import { useReaderStore } from '@/store/useReaderStore'
 import { useBookStore } from '@/store/useBookStore'
 import { getCacheSize, clearAllCache } from '@/lib/storage'
-import { formatBytes, clamp } from '@/lib/utils'
+import { formatBytes } from '@/lib/utils'
 import { toast } from '@/components/Toast'
-import type { ReaderTheme } from '@/types'
-
-/** 阅读主题色块（绑定 useReaderStore） */
-const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[] = [
-  { key: 'light', label: '纯白', Icon: IconSun },
-  { key: 'frost', label: '磨砂', Icon: IconCloud },
-  { key: 'sepia', label: '护眼', Icon: IconBook },
-  { key: 'dark', label: '暗黑', Icon: IconMoon },
-]
 
 export function Mine() {
   const navigate = useNavigate()
   const books = useBookStore((s) => s.books)
-  const { theme, fontSize, lineHeight, update } = useReaderStore()
 
   const [cacheSize, setCacheSize] = useState(0)
 
@@ -82,64 +70,25 @@ export function Mine() {
           </div>
         </div>
 
-        {/* 阅读设置 */}
+        {/* 阅读设置（统一入口，跳阅读配置页） */}
         <div className="section-head">
           <span>阅读设置</span>
         </div>
-        <div className="card" style={{ padding: '4px 16px' }}>
-          <div className="setting-row">
-            <span className="sr-label">字号</span>
-            <div className="sr-ctrl">
-              <div className="stepper">
-                <button className="tap" onClick={() => update({ fontSize: clamp(fontSize - 1, 12, 32) })}>
-                  A-
-                </button>
-                <span className="val">{fontSize}px</span>
-                <button className="tap" onClick={() => update({ fontSize: clamp(fontSize + 1, 12, 32) })}>
-                  A+
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="setting-row">
-            <span className="sr-label">行距</span>
-            <div className="sr-ctrl">
-              <div className="stepper">
-                <button
-                  className="tap"
-                  onClick={() => update({ lineHeight: clamp(+(lineHeight - 0.1).toFixed(1), 1.2, 2.6) })}
-                >
-                  −
-                </button>
-                <span className="val">{lineHeight.toFixed(1)}</span>
-                <button
-                  className="tap"
-                  onClick={() => update({ lineHeight: clamp(+(lineHeight + 0.1).toFixed(1), 1.2, 2.6) })}
-                >
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="setting-row" style={{ borderBottom: 'none' }}>
-            <span className="sr-label">主题</span>
-            <div className="theme-grid" style={{ flex: 1, marginLeft: 8 }}>
-              {READER_THEMES.map((t) => (
-                <div
-                  key={t.key}
-                  className={`theme-opt tap ${theme === t.key ? 'active' : ''}`}
-                  onClick={() => update({ theme: t.key })}
-                >
-                  <span className={`sw sw-${t.key}`}>
-                    <t.Icon size={16} stroke={1.5} />
-                  </span>
-                  <span className="tn">{t.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <div className="card" style={{ padding: 0 }}>
+          <button
+            className="list-item tap"
+            style={{ width: '100%', border: 'none' }}
+            onClick={() => navigate('/reader-settings')}
+          >
+            <span className="li-icon">
+              <IconAdjustments size={20} stroke={1.5} />
+            </span>
+            <span className="li-main">
+              <span className="li-title">阅读设置</span>
+              <span className="li-sub">字号 · 行距 · 主题 · 翻页 · 听书</span>
+            </span>
+            <IconChevronRight size={18} stroke={1.5} className="li-icon" />
+          </button>
         </div>
 
         {/* 书库 */}
@@ -172,6 +121,20 @@ export function Mine() {
             <span className="li-main">
               <span className="li-title">阅读数据</span>
               <span className="li-sub">时长 · 热力 · 进度</span>
+            </span>
+            <IconChevronRight size={18} stroke={1.5} className="li-icon" />
+          </button>
+          <button
+            className="list-item tap"
+            style={{ width: '100%', border: 'none', borderTop: '1px solid var(--divider)' }}
+            onClick={() => navigate('/marks')}
+          >
+            <span className="li-icon">
+              <IconBookmark size={20} stroke={1.5} />
+            </span>
+            <span className="li-main">
+              <span className="li-title">书签与笔记</span>
+              <span className="li-sub">跨书管理书签 · 批注</span>
             </span>
             <IconChevronRight size={18} stroke={1.5} className="li-icon" />
           </button>

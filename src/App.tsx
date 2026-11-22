@@ -26,6 +26,8 @@ import { ImportLink } from '@/pages/ImportLink'
 import { ImportSource } from '@/pages/ImportSource'
 import { ImportFix } from '@/pages/ImportFix'
 import { ReadingData } from '@/pages/ReadingData'
+import { ReaderSettings } from '@/pages/ReaderSettings'
+import { Marks } from '@/pages/Marks'
 
 /** 应用外壳：应用主题、底部 Tab、Toast 容器 */
 function Shell() {
@@ -60,7 +62,7 @@ function Shell() {
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
         <Route element={<Shell />}>
           <Route path="/" element={<Bookshelf />} />
@@ -70,6 +72,7 @@ export function App() {
           <Route path="/video" element={<Video />} />
           <Route path="/sources" element={<SourceManage />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/reader-settings" element={<ReaderSettings />} />
           <Route path="/mine" element={<Mine />} />
           <Route path="/import" element={<ImportCenter />} />
           <Route path="/import/local" element={<ImportLocal />} />
@@ -79,6 +82,7 @@ export function App() {
           <Route path="/import/source" element={<ImportSource />} />
           <Route path="/import/fix" element={<ImportFix />} />
           <Route path="/data" element={<ReadingData />} />
+          <Route path="/marks" element={<Marks />} />
           <Route path="*" element={<Bookshelf />} />
         </Route>
       </Routes>

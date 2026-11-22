@@ -1,0 +1,99 @@
+classDiagram
+    %% ===== 增量设计（含全链路 toc/content 修订） =====
+
+    class RuleCtx {
+        +CheerioAPI $
+        +string html
+        +string baseUrl
+        +string url
+        +Cheerio~Element~|null scope
+        +Document|null doc
+        +unknown json
+        +unknown jsonNode
+    }
+
+    class PostSearchConfig {
+        +string url
+        +'POST' method
+        +string body
+        +string charset
+        +string contentType
+        +Record~string,string~ headers
+    }
+
+    class LegadoFetchResult {
+        +string text
+        +boolean isJson
+        +unknown json
+    }
+
+    class LegadoSource {
+        +string bookSourceUrl
+        +string searchUrl
+        +Record~string,string~ ruleSearch
+        +Record~string,string~ ruleToc
+        +Record~string,string~ ruleBookInfo
+        +string ruleContent
+        +string ruleNextTocUrl
+        +string ruleNextContentUrl
+        +boolean hasUnsupported
+        +boolean hasJs
+    }
+
+    class BookSearchItem {
+        +string sourceId
+        +string sourceName
+        +string bookUrl
+        +string title
+        +string author
+        +string cover
+        +string intro
+        +string latest
+        +string status
+    }
+
+    class ChapterItem {
+        +number index
+        +string title
+        +string url
+    }
+
+    class legadoRule {
+        +RuleCtx makeCtx(html, url, baseUrl, doc)
+        +RuleCtx makeJsonCtx(json, url, baseUrl)
+        +string evalRule(v, ctx)
+        +Record~string,string~[] evalList(sel, fields, ctx)
+        +PostSearchConfig|null parseLegadoPostSearch(searchUrl)
+        +buildPostSearchData(cfg, keyword, page) data/charset/contentType
+        -unknown evalJsonPath(path, root)
+        +boolean isLegadoPostSearch(searchUrl)
+    }
+
+    class legadoBookService {
+        +LegadoFetchResult legadoFetch(rawUrl, source, keyword, page)
+        +BookSearchItem[] legadoSearchBooks(keyword, sources)
+        +BookSearchItem[] legadoFindAltSources(title, sources, excludeId)
+        +ChapterItem[] legadoGetCatalog(source, bookUrl)
+        +string legadoGetChapterContent(source, bookId, chapter)
+        -BookSearchItem rowToSearchItem(row, src, url)
+    }
+
+    class fetcher {
+        +FetchOptions.data: Record~string,unknown~ | string
+        +string fetchHtml(url, opts)
+    }
+
+    class legadoCodec {
+        +SourceConfig[] parseLegadoSources(text)
+        -boolean hasUnsupported 放宽至全链路(见§10.4)
+    }
+
+    legadoRule ..> RuleCtx : creates / extends
+    legadoRule ..> PostSearchConfig : produces
+    legadoBookService ..> legadoRule : 调用 parse/eval/makeJsonCtx
+    legadoBookService ..> LegadoFetchResult : legadoFetch 返回
+    legadoBookService ..> BookSearchItem : rowToSearchItem 映射
+    legadoBookService ..> ChapterItem : 目录/正文产物
+    legadoBookService ..> fetcher : fetchHtml(经 legadoFetch)
+    LegadoSource <.. legadoBookService : 读取 searchUrl/ruleSearch/ruleToc/ruleContent
+    legadoCodec ..> LegadoSource : 设置 hasUnsupported / hasJs

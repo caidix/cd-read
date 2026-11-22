@@ -9,6 +9,7 @@ import {
   IconBook,
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
+import { StateView } from '@/components/StateView'
 import { useReadingDataStore } from '@/store/useReadingDataStore'
 import { useBookStore } from '@/store/useBookStore'
 
@@ -83,14 +84,14 @@ export function ReadingData() {
                 <span className="stat-ic">
                   <IconClock size={20} stroke={1.5} />
                 </span>
-                <span className="stat-num">{fmtDuration(totalMin)}</span>
+                <span className="stat-num stat-num-sm">{fmtDuration(totalMin)}</span>
                 <span className="stat-label">累计阅读</span>
               </div>
               <div className="card stat-card">
                 <span className="stat-ic">
                   <IconCalendar size={20} stroke={1.5} />
                 </span>
-                <span className="stat-num">{fmtDuration(weekMin)}</span>
+                <span className="stat-num stat-num-sm">{fmtDuration(weekMin)}</span>
                 <span className="stat-label">本周阅读</span>
               </div>
               <div className="card stat-card">
@@ -185,9 +186,7 @@ export function ReadingData() {
               <span>在读进度（{inProgress.length}）</span>
             </div>
             {inProgress.length === 0 ? (
-              <div className="li-sub" style={{ margin: '4px 6px' }}>
-                暂无在读书籍
-              </div>
+              <StateView type="empty" compact text="暂无在读书籍" />
             ) : (
               <div className="progress-list">
                 {inProgress.map((b) => {

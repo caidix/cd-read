@@ -10,6 +10,7 @@ export const exampleUtf8Source: SourceConfig = {
   name: '示例书源·UTF8',
   type: 'novel',
   enabled: false,
+  builtin: true,
   baseUrl: 'https://www.example-novel.com',
   charset: 'utf-8',
   search: {
@@ -52,6 +53,7 @@ export const exampleGbkSource: SourceConfig = {
   name: '示例书源·GBK',
   type: 'novel',
   enabled: false,
+  builtin: true,
   baseUrl: 'https://www.example-gbk.com',
   charset: 'gbk',
   search: {

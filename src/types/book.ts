@@ -24,11 +24,13 @@ export interface ChapterItem {
   content?: string
   /** 是否已缓存 */
   cached?: boolean
+  /** 所属卷标识（解析时按标题正则提取，如「第一卷」；无卷结构则为空） */
+  volume?: string
 }
 
 /** 书架中的书籍（持久化） */
 export interface BookShelfItem {
-  /** 全局唯一 id = hash(sourceId + bookUrl) */
+  /** 全局唯一 id = hash(sourceId + bookUrl)，换源时保持稳定 */
   id: string
   sourceId: string
   sourceName: string
@@ -39,6 +41,12 @@ export interface BookShelfItem {
   intro?: string
   latest?: string
   totalChapters?: number
+  /** 其他可用书源绑定（换源用，避免重复建书） */
+  altSources?: AltSource[]
+  /** 是否有新章节更新（追更提醒） */
+  hasUpdate?: boolean
+  /** 上次检查更新的时间戳 */
+  lastCheckAt?: number
   /** 最后阅读章节 index */
   lastReadChapter: number
   /** 最后阅读位置（0-1 的阅读百分比） */
@@ -47,6 +55,13 @@ export interface BookShelfItem {
   cachedAll?: boolean
   updatedAt: number
   createdAt: number
+}
+
+/** 书源绑定（换源 / 多源匹配的最小单元） */
+export interface AltSource {
+  sourceId: string
+  sourceName: string
+  bookUrl: string
 }
 
 /** 书签 */

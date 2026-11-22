@@ -2,6 +2,7 @@
  * 书源 / 视频源 配置类型
  * 核心原则：所有小说源、未来视频源，全部通过「配置文件规则化解析」，新增站点无需改代码。
  */
+import type { LegadoSource } from './legado'
 
 export type SourceType = 'novel' | 'video'
 
@@ -54,6 +55,16 @@ export interface ContentRule {
   content: string
   /** 需要剔除的广告 / 干扰 DOM 选择器 */
   remove?: string[]
+  /**
+   * 文本替换规则：[正则, 替换串]，逐条应用（支持 $1 等捕获）。
+   * 用于净化「最新网址」「手机阅读」等固定文案、作者感言前缀等。
+   */
+  replace?: Array<[string, string]>
+  /**
+   * 整行删除规则：正则命中即删除该行（trim 后判定）。
+   * 用于去除「请收藏本站」「求月票」「PS：」等干扰行。
+   */
+  removeText?: string[]
   /** 文本清洗 */
   clean?: {
     /** 去除首尾空白 */
@@ -86,6 +97,12 @@ export interface SourceConfig {
   charset?: string
   /** 排序权重，越小越靠前 */
   order?: number
+  /** 解析引擎：css=内置声明式规则（默认）；legado=阅读 App 规则格式 */
+  engine?: 'css' | 'legado'
+  /** 当 engine==='legado' 时保存的归一化 Legado 规则 */
+  legado?: LegadoSource
+  /** 是否为内置示例/模板源（用户导入真实源后由 store 自动清理） */
+  builtin?: boolean
 }
 
 /** 视频源（预留架构，当前不开发，仅定义结构） */

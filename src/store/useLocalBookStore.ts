@@ -8,6 +8,8 @@ interface LocalBookState {
   byId: Record<string, LocalChapter[]>
   addLocalBook: (id: string, chapters: LocalChapter[]) => void
   getChapters: (id: string) => LocalChapter[]
+  /** 移出书架时按 bookId 删除本地章节数据，释放离线存储 */
+  removeLocalBook: (id: string) => void
 }
 
 export const useLocalBookStore = create<LocalBookState>()(
@@ -17,6 +19,13 @@ export const useLocalBookStore = create<LocalBookState>()(
       addLocalBook: (id, chapters) =>
         set((s) => ({ byId: { ...s.byId, [id]: chapters } })),
       getChapters: (id) => get().byId[id] ?? [],
+      removeLocalBook: (id) =>
+        set((s) => {
+          if (!s.byId[id]) return s
+          const next = { ...s.byId }
+          delete next[id]
+          return { byId: next }
+        }),
     }),
     { name: 'local-book-store', storage: localForageStorage },
   ),

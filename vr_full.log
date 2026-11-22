@@ -1,0 +1,317 @@
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90me:/01_code/02_myself/cd-read[39m
+
+ [32m✓[39m src/__tests__/legadoCodec.test.ts[2m > [22mlegadoCodec.hasUnsupported 放宽策略（全链路）[2m > [22mruleSearch 含 @json: -> false（已支持，不再判不支持）
+ [32m✓[39m src/__tests__/legadoCodec.test.ts[2m > [22mlegadoCodec.hasUnsupported 放宽策略（全链路）[2m > [22mruleSearch 含 @xpath: -> true（仍不支持）
+ [32m✓[39m src/__tests__/legadoCodec.test.ts[2m > [22mlegadoCodec.hasUnsupported 放宽策略（全链路）[2m > [22mruleBookInfo 含 @json: -> true（详情规则仍不支持 @json）
+ [32m✓[39m src/__tests__/legadoCodec.test.ts[2m > [22mlegadoCodec.hasUnsupported 放宽策略（全链路）[2m > [22mPOST/JSON 搜索源（isLegadoPostSearch 为真）不影响判定 -> false
+ [31m×[39m src/__tests__/legadoCodec.test.ts[2m > [22misLegadoPostSearch[2m > [22m含 ",{...}" -> true
+[31m   → isLegadoPostSearch is not a function[39m
+ [31m×[39m src/__tests__/legadoCodec.test.ts[2m > [22misLegadoPostSearch[2m > [22m普通 GET 源 -> false
+[31m   → isLegadoPostSearch is not a function[39m
+[90mstderr[2m | src/__tests__/legadoRule.test.ts[2m > [22m[2mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22m[2m@xpath: 返回空
+[22m[39m[legado] 暂不支持 @xpath 规则，返回空
+
+[90mstderr[2m | src/__tests__/legadoRule.test.ts[2m > [22m[2mevalList 列表级 @json[2m > [22m[2m列表级 @js -> []
+[22m[39m[legado] 暂不支持列表级 @js/@xpath 容器规则，已跳过: @js:foo()
+
+[90mstderr[2m | src/__tests__/legadoRule.test.ts[2m > [22m[2mevalList 列表级 @json[2m > [22m[2m列表级 @xpath -> []
+[22m[39m[legado] 暂不支持列表级 @js/@xpath 容器规则，已跳过: @xpath://div
+
+[90mstderr[2m | src/__tests__/legadoRule.test.ts[2m > [22m[2mevalRule CSS/正则分支回归[2m > [22m[2m@js 在 node 环境返回空（不抛错）
+[22m[39m[legado] @js 规则需浏览器/WebView 运行时，当前环境无法执行
+
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a.b[0].c
+[31m   → expected undefined to be 'hit' // Object.is equality[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a["k"] 双引号键
+[31m   → expected undefined to be 'keyed' // Object.is equality[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a['k'] 单引号键
+[31m   → expected undefined to be 'keyed' // Object.is equality[39m
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m根 $ 返回整树
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m$[1:2] slice 不支持 -> undefined
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m$[@.x==1] filter 不支持 -> undefined
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m$* 通配不支持 -> undefined
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m$..x 递归下降不支持 -> undefined（D1）
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m路径未命中 -> undefined
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 不支持语法优雅降级返回 undefined（不抛错）[2m > [22m数组越界 -> undefined
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mnull -> 空串
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mundefined -> 空串
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mstring -> 原值
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mnumber -> String
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mboolean -> 空串
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mArray -> 以 \n\n 拼接
+[31m   → jsonValueToText is not a function[39m
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mobject -> 空串
+[31m   → jsonValueToText is not a function[39m
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22m正常解析 url/method/body/contentType
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22m非 POST 源返回 null
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22mcontent-type 在 headers 内写法兼容
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22mcontent-type 用 contentType 键兼容
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22mcharset 透传
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mparseLegadoPostSearch[2m > [22m非法 JSON 配置返回 null
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22mJSON body -> data 为对象, contentType=application/json
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22m表单 body -> data 为字符串, contentType=x-www-form-urlencoded
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22m@key/@page 占位符替换正确
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22m@author/@name 占位符 -> keyword
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22m显式 contentType 优先
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mbuildPostSearchData (D3)[2m > [22mcharset 缺省 utf-8
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22mmakeJsonCtx 返回约定结构
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22m@json:$.data[0].name 取值
+[31m   → expected '' to be 'x' // Object.is equality[39m
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22m@xpath: 返回空
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22m@json: 未命中 -> 空
+ [31m×[39m src/__tests__/legadoRule.test.ts[2m > [22mevalList 列表级 @json[2m > [22m返回两项且字段正确
+[31m   → expected [] to deeply equal [ { name: 'A', bookUrl: '/a' }, …(1) ][39m
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalList 列表级 @json[2m > [22m列表级 @js -> []
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalList 列表级 @json[2m > [22m列表级 @xpath -> []
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule CSS/正则分支回归[2m > [22mCSS 选择器取值
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule CSS/正则分支回归[2m > [22m空规则返回空
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule CSS/正则分支回归[2m > [22m@js 在 node 环境返回空（不抛错）
+ [32m✓[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule CSS/正则分支回归[2m > [22m属性选择器 a@href 解析相对链接为绝对
+ [31m×[39m src/__tests__/legadoBookService.test.ts[2m > [22mlegadoSearchBooks 全链路桥接[2m > [22mPOST/JSON 源：fetchHtml 走 POST + JSON 对象 data，正确解析出书籍
+[31m   → expected [] to have a length of 2 but got +0[39m
+ [32m✓[39m src/__tests__/legadoBookService.test.ts[2m > [22mlegadoSearchBooks 全链路桥接[2m > [22mGET/HTML 源：fetchHtml 走 GET（无 method/data），CSS 字段解析正常
+ [32m✓[39m src/__tests__/legadoBookService.test.ts[2m > [22mlegadoSearchBooks 全链路桥接[2m > [22m解析失败（非法 JSON）时不抛错，返回空结果
+
+[31m⎯⎯⎯⎯⎯⎯[1m[7m Failed Tests 15 [27m[22m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoBookService.test.ts[2m > [22mlegadoSearchBooks 全链路桥接[2m > [22mPOST/JSON 源：fetchHtml 走 POST + JSON 对象 data，正确解析出书籍
+[31m[1mAssertionError[22m: expected [] to have a length of 2 but got +0[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 2[39m
+[31m+ 0[39m
+
+[36m [2m❯[22m src/__tests__/legadoBookService.test.ts:[2m63:17[22m[39m
+    [90m 61| [39m    )
+    [90m 62| [39m    [35mconst[39m res [33m=[39m [35mawait[39m [34mlegadoSearchBooks[39m([32m'武侠'[39m[33m,[39m [[34mmakeJsonSource[39m()])
+    [90m 63| [39m    [34mexpect[39m(res)[33m.[39m[34mtoHaveLength[39m([34m2[39m)
+    [90m   | [39m                [31m^[39m
+    [90m 64| [39m    [34mexpect[39m(res[[34m0[39m])[33m.[39m[34mtoMatchObject[39m({ title[33m:[39m [32m'BookA'[39m[33m,[39m sourceName[33m:[39m [32m'JSON源[39m…
+    [90m 65| [39m    [34mexpect[39m(res[[34m1[39m])[33m.[39m[34mtoMatchObject[39m({ title[33m:[39m [32m'BookB'[39m })
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoCodec.test.ts[2m > [22misLegadoPostSearch[2m > [22m含 ",{...}" -> true
+[31m[1mTypeError[22m: isLegadoPostSearch is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoCodec.test.ts:[2m54:12[22m[39m
+    [90m 52| [39m[34mdescribe[39m([32m'isLegadoPostSearch'[39m[33m,[39m () [33m=>[39m {
+    [90m 53| [39m  [34mit[39m([32m'含 ",{...}" -> true'[39m[33m,[39m () [33m=>[39m {
+    [90m 54| [39m    [34mexpect[39m([34misLegadoPostSearch[39m([32m'https://x.com/s,{"method":"POST"}'[39m))[33m.[39m[34mto[39m…
+    [90m   | [39m           [31m^[39m
+    [90m 55| [39m  })
+    [90m 56| [39m  [34mit[39m([32m'普通 GET 源 -> false'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoCodec.test.ts[2m > [22misLegadoPostSearch[2m > [22m普通 GET 源 -> false
+[31m[1mTypeError[22m: isLegadoPostSearch is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoCodec.test.ts:[2m57:12[22m[39m
+    [90m 55| [39m  })
+    [90m 56| [39m  [34mit[39m([32m'普通 GET 源 -> false'[39m[33m,[39m () [33m=>[39m {
+    [90m 57| [39m    [34mexpect[39m([34misLegadoPostSearch[39m([32m'https://x.com/s?kw=@key'[39m))[33m.[39m[34mtoBe[39m([35mfalse[39m)
+    [90m   | [39m           [31m^[39m
+    [90m 58| [39m  })
+    [90m 59| [39m})
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a.b[0].c
+[31m[1mAssertionError[22m: expected undefined to be 'hit' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"hit"
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m21:46[22m[39m
+    [90m 19| [39m  }
+    [90m 20| [39m  [34mit[39m([32m'$.a.b[0].c'[39m[33m,[39m () [33m=>[39m {
+    [90m 21| [39m    [34mexpect[39m([34mevalJsonPath[39m([32m'$.a.b[0].c'[39m[33m,[39m root))[33m.[39m[34mtoBe[39m([32m'hit'[39m)
+    [90m   | [39m                                             [31m^[39m
+    [90m 22| [39m  })
+    [90m 23| [39m  [34mit[39m([32m'$.a["k"] 双引号键'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a["k"] 双引号键
+[31m[1mAssertionError[22m: expected undefined to be 'keyed' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"keyed"
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m24:44[22m[39m
+    [90m 22| [39m  })
+    [90m 23| [39m  [34mit[39m([32m'$.a["k"] 双引号键'[39m[33m,[39m () [33m=>[39m {
+    [90m 24| [39m    [34mexpect[39m([34mevalJsonPath[39m([32m'$.a["k"]'[39m[33m,[39m root))[33m.[39m[34mtoBe[39m([32m'keyed'[39m)
+    [90m   | [39m                                           [31m^[39m
+    [90m 25| [39m  })
+    [90m 26| [39m  [34mit[39m([32m"$.a['k'] 单引号键"[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mevalJsonPath - 成功路径[2m > [22m$.a['k'] 单引号键
+[31m[1mAssertionError[22m: expected undefined to be 'keyed' // Object.is equality[39m
+
+[32m- Expected:[39m 
+"keyed"
+
+[31m+ Received:[39m 
+undefined
+
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m27:44[22m[39m
+    [90m 25| [39m  })
+    [90m 26| [39m  [34mit[39m([32m"$.a['k'] 单引号键"[39m[33m,[39m () [33m=>[39m {
+    [90m 27| [39m    [34mexpect[39m([34mevalJsonPath[39m([32m"$.a['k']"[39m[33m,[39m root))[33m.[39m[34mtoBe[39m([32m'keyed'[39m)
+    [90m   | [39m                                           [31m^[39m
+    [90m 28| [39m  })
+    [90m 29| [39m  [34mit[39m([32m'根 $ 返回整树'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mnull -> 空串
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m59:33[22m[39m
+    [90m 57| [39m[90m/* ============ jsonValueToText ============ */[39m
+    [90m 58| [39m[34mdescribe[39m([32m'jsonValueToText'[39m[33m,[39m () [33m=>[39m {
+    [90m 59| [39m  [34mit[39m([32m'null -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mnull[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m   | [39m                                [31m^[39m
+    [90m 60| [39m  [34mit[39m([32m'undefined -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m(undefined))[33m.[39m[34mtoB[39m…
+    [90m 61| [39m  [34mit[39m([32m'string -> 原值'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([32m'hello'[39m))[33m.[39m[34mtoBe[39m([32m'he[39m…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mundefined -> 空串
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m60:38[22m[39m
+    [90m 58| [39m[34mdescribe[39m([32m'jsonValueToText'[39m[33m,[39m () [33m=>[39m {
+    [90m 59| [39m  [34mit[39m([32m'null -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mnull[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m 60| [39m  [34mit[39m([32m'undefined -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m(undefined))[33m.[39m[34mtoB[39m…
+    [90m   | [39m                                     [31m^[39m
+    [90m 61| [39m  [34mit[39m([32m'string -> 原值'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([32m'hello'[39m))[33m.[39m[34mtoBe[39m([32m'he[39m…
+    [90m 62| [39m  [34mit[39m([32m'number -> String'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([34m42[39m))[33m.[39m[34mtoBe[39m([32m'42'[39m))
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mstring -> 原值
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m61:35[22m[39m
+    [90m 59| [39m  [34mit[39m([32m'null -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mnull[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m 60| [39m  [34mit[39m([32m'undefined -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m(undefined))[33m.[39m[34mtoB[39m…
+    [90m 61| [39m  [34mit[39m([32m'string -> 原值'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([32m'hello'[39m))[33m.[39m[34mtoBe[39m([32m'he[39m…
+    [90m   | [39m                                  [31m^[39m
+    [90m 62| [39m  [34mit[39m([32m'number -> String'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([34m42[39m))[33m.[39m[34mtoBe[39m([32m'42'[39m))
+    [90m 63| [39m  [34mit[39m([32m'boolean -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mtrue[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mnumber -> String
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m62:39[22m[39m
+    [90m 60| [39m  [34mit[39m([32m'undefined -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m(undefined))[33m.[39m[34mtoB[39m…
+    [90m 61| [39m  [34mit[39m([32m'string -> 原值'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([32m'hello'[39m))[33m.[39m[34mtoBe[39m([32m'he[39m…
+    [90m 62| [39m  [34mit[39m([32m'number -> String'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([34m42[39m))[33m.[39m[34mtoBe[39m([32m'42'[39m))
+    [90m   | [39m                                      [31m^[39m
+    [90m 63| [39m  [34mit[39m([32m'boolean -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mtrue[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m 64| [39m  [34mit[39m([32m'Array -> 以 \\n\\n 拼接'[39m[33m,[39m () [33m=>[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mboolean -> 空串
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m63:36[22m[39m
+    [90m 61| [39m  [34mit[39m([32m'string -> 原值'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([32m'hello'[39m))[33m.[39m[34mtoBe[39m([32m'he[39m…
+    [90m 62| [39m  [34mit[39m([32m'number -> String'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([34m42[39m))[33m.[39m[34mtoBe[39m([32m'42'[39m))
+    [90m 63| [39m  [34mit[39m([32m'boolean -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mtrue[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m   | [39m                                   [31m^[39m
+    [90m 64| [39m  [34mit[39m([32m'Array -> 以 \\n\\n 拼接'[39m[33m,[39m () [33m=>[39m
+    [90m 65| [39m    [34mexpect[39m([34mjsonValueToText[39m([[32m'a'[39m[33m,[39m [32m'b'[39m[33m,[39m [32m'c'[39m]))[33m.[39m[34mtoBe[39m([32m'a\n\nb\n\nc'[39m))
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mArray -> 以 \n\n 拼接
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m65:12[22m[39m
+    [90m 63| [39m  [34mit[39m([32m'boolean -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m([35mtrue[39m))[33m.[39m[34mtoBe[39m([32m''[39m))
+    [90m 64| [39m  [34mit[39m([32m'Array -> 以 \\n\\n 拼接'[39m[33m,[39m () [33m=>[39m
+    [90m 65| [39m    [34mexpect[39m([34mjsonValueToText[39m([[32m'a'[39m[33m,[39m [32m'b'[39m[33m,[39m [32m'c'[39m]))[33m.[39m[34mtoBe[39m([32m'a\n\nb\n\nc'[39m))
+    [90m   | [39m           [31m^[39m
+    [90m 66| [39m  [34mit[39m([32m'object -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m({ a[33m:[39m [34m1[39m }))[33m.[39m[34mtoBe[39m([32m''[39m…
+    [90m 67| [39m})
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mjsonValueToText[2m > [22mobject -> 空串
+[31m[1mTypeError[22m: jsonValueToText is not a function[39m
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m66:35[22m[39m
+    [90m 64| [39m  [34mit[39m([32m'Array -> 以 \\n\\n 拼接'[39m[33m,[39m () [33m=>[39m
+    [90m 65| [39m    [34mexpect[39m([34mjsonValueToText[39m([[32m'a'[39m[33m,[39m [32m'b'[39m[33m,[39m [32m'c'[39m]))[33m.[39m[34mtoBe[39m([32m'a\n\nb\n\nc'[39m))
+    [90m 66| [39m  [34mit[39m([32m'object -> 空串'[39m[33m,[39m () [33m=>[39m [34mexpect[39m([34mjsonValueToText[39m({ a[33m:[39m [34m1[39m }))[33m.[39m[34mtoBe[39m([32m''[39m…
+    [90m   | [39m                                  [31m^[39m
+    [90m 67| [39m})
+    [90m 68| [39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mevalRule @json 分支 + makeJsonCtx (D5)[2m > [22m@json:$.data[0].name 取值
+[31m[1mAssertionError[22m: expected '' to be 'x' // Object.is equality[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- x[39m
+
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m176:51[22m[39m
+    [90m174| [39m  [34mit[39m([32m'@json:$.data[0].name 取值'[39m[33m,[39m () [33m=>[39m {
+    [90m175| [39m    [35mconst[39m ctx [33m=[39m [34mmakeJsonCtx[39m({ data[33m:[39m [{ name[33m:[39m [32m'x'[39m }] }[33m,[39m [32m'https://x.com/[39m…
+    [90m176| [39m    [34mexpect[39m([34mevalRule[39m([32m'@json:$.data[0].name'[39m[33m,[39m ctx))[33m.[39m[34mtoBe[39m([32m'x'[39m)
+    [90m   | [39m                                                  [31m^[39m
+    [90m177| [39m  })
+    [90m178| [39m  [34mit[39m([32m'@xpath: 返回空'[39m[33m,[39m () [33m=>[39m {
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/15]⎯[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m src/__tests__/legadoRule.test.ts[2m > [22mevalList 列表级 @json[2m > [22m返回两项且字段正确
+[31m[1mAssertionError[22m: expected [] to deeply equal [ { name: 'A', bookUrl: '/a' }, …(1) ][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- Array [[39m
+[32m-   Object {[39m
+[32m-     "bookUrl": "/a",[39m
+[32m-     "name": "A",[39m
+[32m-   },[39m
+[32m-   Object {[39m
+[32m-     "bookUrl": "/b",[39m
+[32m-     "name": "B",[39m
+[32m-   },[39m
+[32m- ][39m
+[31m+ Array [][39m
+
+[36m [2m❯[22m src/__tests__/legadoRule.test.ts:[2m201:18[22m[39m
+    [90m199| [39m  [34mit[39m([32m'返回两项且字段正确'[39m[33m,[39m () [33m=>[39m {
+    [90m200| [39m    [35mconst[39m rows [33m=[39m [34mevalList[39m([32m'@json:$.list'[39m[33m,[39m fields[33m,[39m ctx)
+    [90m201| [39m    [34mexpect[39m(rows)[33m.[39m[34mtoEqual[39m([
+    [90m   | [39m                 [31m^[39m
+    [90m202| [39m      { name[33m:[39m [32m'A'[39m[33m,[39m bookUrl[33m:[39m [32m'/a'[39m }[33m,[39m
+    [90m203| [39m      { name[33m:[39m [32m'B'[39m[33m,[39m bookUrl[33m:[39m [32m'/b'[39m }[33m,[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/15]⎯[22m[39m
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[31m15 failed[39m[22m[2m | [22m[1m[32m34 passed[39m[22m[90m (49)[39m
+[2m   Start at [22m 22:32:07
+[2m   Duration [22m 797ms[2m (transform 142ms, setup 0ms, collect 606ms, tests 39ms, environment 1ms, prepare 378ms)[22m
+

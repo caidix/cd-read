@@ -1,0 +1,63 @@
+sequenceDiagram
+    autonumber
+    participant S as legadoSearchBooks
+    participant F as legadoFetch (helper)
+    participant P as parseLegadoPostSearch / buildPostSearchData
+    participant H as fetchHtml (fetcher)
+    participant J as makeJsonCtx / makeCtx (legadoRule)
+    participant E as evalList / evalRule (legadoRule)
+    participant R as rowToSearchItem
+
+    Note over S: 源 lg.searchUrl = "https://x/s,{\"method\":\"POST\",\"body\":\"keyword=@key\"}"
+
+    S->>F: legadoFetch(lg.searchUrl, src, keyword, 1)
+    F->>P: parseLegadoPostSearch + buildSearchUrl + buildPostSearchData
+    P-->>F: { url, data, contentType, charset }
+    F->>H: fetchHtml(url, { method:'POST', data, headers:{Content-Type} })
+    H-->>F: responseText
+    F-->>S: { text, isJson, json }
+
+    S->>J: isJson ? makeJsonCtx(json,...) : makeCtx(text,...)
+    J-->>S: RuleCtx
+    S->>E: evalList("@json:$.data.list", ruleSearch, ctx)
+    loop 每个 JSON 数组元素
+        E->>E: childCtx = { ...ctx, jsonNode: item, scope: null }
+        E->>E: evalRule("@json:$.name", childCtx) 等
+        E-->>S: Record~string,string~ row
+    end
+    S->>R: rowToSearchItem(row, src, url)
+    R-->>S: BookSearchItem
+    Note over S: 单源失败 catch→[]，仅影响该源
+
+    alt 既有 GET/HTML 源（isLegadoPostSearch 为假）
+        S->>F: legadoFetch(lg.searchUrl, src, keyword, 1)
+        F->>H: fetchHtml(url, GET)
+        F-->>S: { text, isJson:false }
+        S->>J: makeCtx(text) → evalList(CSS) → rowToSearchItem
+    end
+
+    Note over S,F: ===== 目录(toc) JSON 抓取（复用同一 legadoFetch）=====
+    participant C as legadoGetCatalog
+    C->>F: legadoFetch(bookUrl, source)
+    F->>H: fetchHtml(GET/POST)
+    F-->>C: { text, isJson, json }
+    C->>J: isJson ? makeJsonCtx : makeCtx
+    C->>E: evalList(ruleToc.chapterList "@json:$.data.list", rule, ctx)
+    E-->>C: 章节行（chapterName/chapterUrl 支持 @json:）
+    C->>E: evalRule(ruleToc.nextTocUrl "@json:$.next") 取下一页
+    Note over C: 分页循环 guard<6 不变
+
+    Note over S,F: ===== 正文(content) JSON 抓取（复用同一 legadoFetch）=====
+    participant G as legadoGetChapterContent
+    G->>F: legadoFetch(chapter.url, source)
+    F->>H: fetchHtml(GET/POST)
+    F-->>G: { text, isJson, json }
+    G->>J: isJson ? makeJsonCtx : makeCtx
+    alt ruleContent 以 @json: 开头
+        G->>E: evalRule(ruleContent "@json:$.content", ctx)
+        E-->>G: 正文字符串（数组→join('\n\n')）
+    else 否则 CSS 选择器
+        G->>E: getContentContainerHtml + legadoContentToRichText（既有 HTML 路径）
+    end
+    G->>E: evalRule(ruleNextContentUrl "@json:...") 取下一页
+    Note over G: 多页 text += '\n\n' + part 不变

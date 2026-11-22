@@ -9,6 +9,8 @@ interface AnnotationState {
   remove: (id: string) => void
   update: (id: string, patch: Partial<Annotation>) => void
   byBook: (bookId: string) => Annotation[]
+  /** 移出书架时按 bookId 清空该书全部批注 */
+  removeByBook: (bookId: string) => void
 }
 
 const uid = () => `an_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
@@ -31,6 +33,8 @@ export const useAnnotationStore = create<AnnotationState>()(
           ),
         })),
       byBook: (bookId) => get().annotations.filter((x) => x.bookId === bookId),
+      removeByBook: (bookId) =>
+        set((s) => ({ annotations: s.annotations.filter((x) => x.bookId !== bookId) })),
     }),
     { name: 'annotation-store', storage: localForageStorage },
   ),
