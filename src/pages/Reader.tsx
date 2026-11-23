@@ -3,14 +3,9 @@ import { useTts } from '@/hooks/useTts'
 import { useSelection } from '@/hooks/useSelection'
 import { useAutoReadSleep } from '@/hooks/useAutoReadSleep'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
-import {
-  IconSun,
-  IconCloud,
-  IconBook,
-  IconMoon,
-} from '@tabler/icons-react'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
+import { useSettingStore } from '@/store/useSettingStore'
 import { useBookStore } from '@/store/useBookStore'
 import { useSourceStore } from '@/store/useSourceStore'
 import { useAnnotationStore } from '@/store/useAnnotationStore'
@@ -40,21 +35,13 @@ import {
   makeSnippet,
   type DrawerTab,
 } from '@/lib/readerUtils'
-import type { BookShelfItem, ChapterItem, ReaderTheme, Annotation } from '@/types'
+import type { BookShelfItem, ChapterItem, Annotation } from '@/types'
 
 interface LocState {
   book?: BookShelfItem
   chapters?: ChapterItem[]
   startChapter?: number
 }
-
-/** 阅读主题色块（绑定 useReaderStore.theme） */
-const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[] = [
-  { key: 'light', label: '纯白', Icon: IconSun },
-  { key: 'frost', label: '磨砂', Icon: IconCloud },
-  { key: 'sepia', label: '护眼', Icon: IconBook },
-  { key: 'dark', label: '暗黑', Icon: IconMoon },
-]
 
 export function Reader() {
   const { id = '' } = useParams()
@@ -70,8 +57,8 @@ export function Reader() {
   const clearUpdate = useBookStore((s) => s.clearUpdate)
   const getSource = useSourceStore((s) => s.getSource)
 
+  const theme = useSettingStore((s) => s.theme)
   const {
-    theme,
     mode,
     fontSize,
     lineHeight,

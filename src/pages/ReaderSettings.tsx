@@ -8,11 +8,12 @@ import {
 } from '@tabler/icons-react'
 import { AppBar } from '@/components/AppBar'
 import { useReaderStore } from '@/store/useReaderStore'
+import { useSettingStore, type AppTheme } from '@/store/useSettingStore'
 import { clamp } from '@/lib/utils'
-import type { ReaderTheme, ReaderSettings } from '@/types'
+import type { ReaderSettings } from '@/types'
 
-/** 阅读主题色块（绑定 useReaderStore.theme） */
-const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[] = [
+/** 主题色块（统一读写 useSettingStore，与书架设置一致） */
+const READER_THEMES: { key: AppTheme; label: string; Icon: typeof IconSun }[] = [
   { key: 'light', label: '纯白', Icon: IconSun },
   { key: 'frost', label: '磨砂', Icon: IconCloud },
   { key: 'sepia', label: '护眼', Icon: IconBook },
@@ -28,6 +29,8 @@ const FONT_OPTIONS: { key: ReaderSettings['fontFamily']; label: string }[] = [
 export function ReaderSettings() {
   const navigate = useNavigate()
   const s = useReaderStore()
+  const theme = useSettingStore((st) => st.theme)
+  const setTheme = useSettingStore((st) => st.setTheme)
 
   // 听书音色候选（仅浏览器可用时）
   const [voiceOptions, setVoiceOptions] = useState<SpeechSynthesisVoice[]>([])
@@ -135,8 +138,8 @@ export function ReaderSettings() {
               {READER_THEMES.map((t) => (
                 <div
                   key={t.key}
-                  className={`theme-opt tap ${s.theme === t.key ? 'active' : ''}`}
-                  onClick={() => s.update({ theme: t.key })}
+                  className={`theme-opt tap ${theme === t.key ? 'active' : ''}`}
+                  onClick={() => setTheme(t.key)}
                 >
                   <span className={`sw sw-${t.key}`}>
                     <t.Icon size={16} stroke={1.5} />

@@ -1,6 +1,6 @@
 /** 阅读设置类型 */
 
-/** 阅读主题：纯白 / 磨砂 / 护眼 / 暗黑（与全局主题取值一致） */
+/** 阅读主题类型已废弃：主题统一到 useSettingStore.AppTheme，此别名仅为兼容旧 import */
 export type ReaderTheme = 'light' | 'frost' | 'sepia' | 'dark'
 
 /** 翻页模式：滚动 / 仿真翻页 */
@@ -13,7 +13,6 @@ export type ReaderFont = 'system' | 'serif' | 'kai'
 export type ReaderPageAnim = 'none' | 'slide' | 'cover'
 
 export interface ReaderSettings {
-  theme: ReaderTheme
   mode: ReaderMode
   /** 正文字号 px */
   fontSize: number
