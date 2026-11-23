@@ -3,6 +3,8 @@ import { useTts } from '@/hooks/useTts'
 import { useSelection } from '@/hooks/useSelection'
 import { useAutoReadSleep } from '@/hooks/useAutoReadSleep'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
+import { Capacitor } from '@capacitor/core'
+import { StatusBar } from '@capacitor/status-bar'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
 import { useSettingStore } from '@/store/useSettingStore'
@@ -458,6 +460,25 @@ export function Reader() {
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [mode])
+
+  /* 原生状态栏：进入阅读页隐藏，点击显示控件时一起显示，离开恢复（web 环境无操作） */
+  const statusBarReadyRef = useRef(false)
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return
+    StatusBar.hide()
+      .then(() => { statusBarReadyRef.current = true })
+      .catch(() => { /* 原生 API 不可用时降级 */ })
+    return () => {
+      statusBarReadyRef.current = false
+      if (!Capacitor.isNativePlatform()) return
+      StatusBar.show().catch(() => { /* 忽略 */ })
+    }
+  }, [])
+  useEffect(() => {
+    if (!statusBarReadyRef.current || !Capacitor.isNativePlatform()) return
+    const p = uiVisible ? StatusBar.show() : StatusBar.hide()
+    p.catch(() => { /* 忽略原生 API 异常 */ })
+  }, [uiVisible])
 
   /* 离开页面保存进度 + 阅读时长 + 停止朗读 */
   useEffect(() => {

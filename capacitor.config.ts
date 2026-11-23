@@ -17,6 +17,8 @@ const config: CapacitorConfig = {
     StatusBar: {
       style: 'default',
       backgroundColor: '#FFFFFF',
+      // 阅读页沉浸式：状态栏覆盖在 WebView 上，配合 JS hide/show 与 env(safe-area-inset-top)
+      overlaysWebView: true,
     },
     SplashScreen: {
       launchShowDuration: 0,
