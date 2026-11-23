@@ -3,15 +3,12 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconChevronLeft,
   IconChevronRight,
-  IconSettings,
   IconList,
   IconSun,
   IconCloud,
   IconBook,
   IconMoon,
   IconBookmark,
-  IconCopy,
-  IconHighlight,
   IconNote,
   IconVolume,
   IconPlayerPlay,
@@ -19,10 +16,8 @@ import {
   IconSearch,
   IconX,
   IconTrash,
-  IconClock,
   IconDownload,
   IconExchange,
-  IconDotsVertical,
 } from '@tabler/icons-react'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
@@ -38,6 +33,11 @@ import { getCachedChapter } from '@/lib/storage'
 import { CatalogList } from '@/components/CatalogList'
 import { StateView } from '@/components/StateView'
 import { Highlighted } from '@/components/reader/Highlighted'
+import { SleepPill } from '@/components/reader/SleepPill'
+import { ReaderTopBar } from '@/components/reader/ReaderTopBar'
+import { TtsBar } from '@/components/reader/TtsBar'
+import { SelectionToolbar } from '@/components/reader/SelectionToolbar'
+import { NoteBubble } from '@/components/reader/NoteBubble'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
 import {
@@ -1025,43 +1025,16 @@ export function Reader() {
       {brightness < 1 && <div className="reader-dim" style={{ opacity: 1 - brightness }} />}
 
       {/* 睡眠定时胶囊（常驻可见） */}
-      {sleepLeft != null && (
-        <div
-          className="sleep-pill"
-          style={{
-            position: 'absolute',
-            top: 'max(14px, env(safe-area-inset-top, 0))',
-            right: 16,
-            zIndex: 25,
-          }}
-          onClick={stopSleep}
-        >
-          <IconClock size={14} stroke={1.5} />
-          <span className="sp-time">{formatSleep(sleepLeft)}</span>
-          <span className="sp-x">
-            <IconX size={12} stroke={1.5} />
-          </span>
-        </div>
-      )}
+      {sleepLeft != null && <SleepPill seconds={sleepLeft} onStop={stopSleep} />}
 
-      {/* 顶部控件：flex 三栏，书名自适应截断，避免与按钮重叠 */}
-      <div className={`reader-top ${uiVisible ? '' : 'reader-hidden'}`}>
-        <button className="icon-btn" aria-label="返回" onClick={() => navigate(-1)}>
-          <IconChevronLeft size={24} stroke={1.5} />
-        </button>
-        <div className="reader-top-title" title={book.title}>{book.title}</div>
-        <div className="reader-top-actions">
-          <button className="icon-btn" aria-label="搜索" onClick={openSearch}>
-            <IconSearch size={22} stroke={1.5} />
-          </button>
-          <button className="icon-btn" aria-label="阅读设置" onClick={() => navigate('/reader-settings')}>
-            <IconSettings size={22} stroke={1.5} />
-          </button>
-          <button className="icon-btn" aria-label="更多" onClick={() => setMoreOpen(true)}>
-            <IconDotsVertical size={22} stroke={1.5} />
-          </button>
-        </div>
-      </div>
+      <ReaderTopBar
+        title={book.title}
+        visible={uiVisible}
+        onBack={() => navigate(-1)}
+        onSearch={openSearch}
+        onSettings={() => navigate('/reader-settings')}
+        onMore={() => setMoreOpen(true)}
+      />
 
       {!isLocal && book && (
         <SourceSwitchSheet
@@ -1217,77 +1190,41 @@ export function Reader() {
 
       {/* TTS 听书控制条 */}
       {ttsOpen && (
-        <div className="tts-bar">
-          <div className="tts-progress">
-            <span className="tts-time">{ttsIdx + 1}</span>
-            <div className="progress">
-              <div
-                className="progress-fill"
-                style={{ width: `${ttsSentences.length > 1 ? (ttsIdx / (ttsSentences.length - 1)) * 100 : 100}%` }}
-              />
-            </div>
-            <span className="tts-time">{ttsSentences.length}</span>
-          </div>
-          <div className="tts-controls">
-            <button className="tts-btn" onClick={changeRate} aria-label="语速">
-              {ttsRate.toFixed(1)}x
-            </button>
-            <button className="tts-play" onClick={toggleTts} aria-label={ttsPlaying ? '暂停' : '播放'}>
-              {ttsPlaying ? <IconPlayerPause size={22} stroke={1.5} /> : <IconPlayerPlay size={22} stroke={1.5} />}
-            </button>
-            <button className="tts-btn" onClick={closeTts} aria-label="关闭">
-              <IconX size={20} stroke={1.5} />
-            </button>
-          </div>
-        </div>
+        <TtsBar
+          idx={ttsIdx}
+          total={ttsSentences.length}
+          rate={ttsRate}
+          playing={ttsPlaying}
+          onChangeRate={changeRate}
+          onToggle={toggleTts}
+          onClose={closeTts}
+        />
       )}
 
       {/* 选择工具条 */}
       {sel && (
-        <div
-          className="sel-toolbar"
-          style={{ left: sel.x, top: sel.y, transform: 'translate(-50%, -100%)' }}
-          onMouseDown={(e) => e.preventDefault()}
-        >
-          <button className="sel-btn" aria-label="复制" onClick={() => { navigator.clipboard?.writeText(sel.text); toast('已复制'); clearSel() }}>
-            <IconCopy size={18} stroke={1.5} />
-          </button>
-          <button className="sel-btn" aria-label="划线" onClick={() => doHighlight('primary')}>
-            <IconHighlight size={18} stroke={1.5} />
-          </button>
-          <button className="sel-btn" aria-label="笔记" onClick={openNote}>
-            <IconNote size={18} stroke={1.5} />
-          </button>
-          <button className="sel-btn" aria-label="听此段" onClick={() => speakSelection(sel.text)}>
-            <IconVolume size={18} stroke={1.5} />
-          </button>
-        </div>
+        <SelectionToolbar
+          text={sel.text}
+          x={sel.x}
+          y={sel.y}
+          onClear={clearSel}
+          onHighlight={() => doHighlight('primary')}
+          onNote={openNote}
+          onSpeak={speakSelection}
+        />
       )}
 
       {/* 批注输入气泡 */}
       {note && (
-        <div
-          className="note-bubble"
-          style={{ left: note.x, top: note.y, transform: 'translate(-50%, -100%)' }}
-        >
-          <div className="note-bubble-head">为这段添加批注</div>
-          <div className="note-bubble-text">{note.text}</div>
-          <textarea
-            className="field-input"
-            style={{ marginTop: 10, minHeight: 64 }}
-            placeholder="写下你的想法…"
-            value={noteValue}
-            onChange={(e) => setNoteValue(e.target.value)}
-          />
-          <div className="note-bubble-actions">
-            <button className="btn btn-sm" onClick={saveNote}>
-              保存
-            </button>
-            <button className="btn btn-ghost tap" style={{ padding: '7px 14px' }} onClick={() => setNote(null)}>
-              取消
-            </button>
-          </div>
-        </div>
+        <NoteBubble
+          x={note.x}
+          y={note.y}
+          text={note.text}
+          value={noteValue}
+          onChange={setNoteValue}
+          onSave={saveNote}
+          onCancel={() => setNote(null)}
+        />
       )}
 
       {/* 全书搜索浮层 */}
