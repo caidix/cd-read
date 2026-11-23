@@ -1,5 +1,6 @@
 ﻿import { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTts } from '@/hooks/useTts'
+import { useSelection } from '@/hooks/useSelection'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconChevronLeft,
@@ -117,6 +118,25 @@ export function Reader() {
     closeTts,
   } = useTts({ content, loading, ttsRate, update })
 
+  // 文字选择 / 划线 / 批注
+  const {
+    sel,
+    setSel,
+    note,
+    noteValue,
+    setNoteValue,
+    setNote,
+    readerRef,
+    clearSel,
+    onReaderPointerDown,
+    onReaderPointerUp,
+    handleSelectionEnd,
+    doHighlight,
+    openNote,
+    saveNote,
+    speakSelection,
+  } = useSelection({ bookId: book?.id, chapterIndex: currentIndex, speakText })
+
   const [uiVisible, setUiVisible] = useState(true)
   const [moreOpen, setMoreOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -131,14 +151,6 @@ export function Reader() {
   const [caching, setCaching] = useState(false)
   const [cacheDone, setCacheDone] = useState(0)
 
-  // 选择工具条 / 批注气泡
-  const [sel, setSel] = useState<{ text: string; x: number; y: number } | null>(null)
-  const [note, setNote] = useState<{ text: string; x: number; y: number } | null>(null)
-  const [noteValue, setNoteValue] = useState('')
-  const readerRef = useRef<HTMLDivElement>(null)
-
-  // 轻点屏幕 toggle 控件：记录 pointer down 坐标
-  const pointerStartRef = useRef<{ x: number; y: number; t: number } | null>(null)
   // 滚动隐藏控件：记录上次 scrollTop
   const lastScrollTopRef = useRef<number | null>(null)
 
@@ -574,119 +586,6 @@ export function Reader() {
     }
   }, [])
 
-  // ===== 选择 / 批注 =====
-  const clearSel = () => {
-    setSel(null)
-    try {
-      window.getSelection()?.removeAllRanges()
-    } catch {
-      /* noop */
-    }
-  }
-
-  const onReaderPointerDown = (e: React.PointerEvent) => {
-    pointerStartRef.current = { x: e.clientX, y: e.clientY, t: Date.now() }
-  }
-
-  const onReaderPointerUp = (e: React.PointerEvent) => {
-    const start = pointerStartRef.current
-    pointerStartRef.current = null
-    if (!start) return
-    const dx = e.clientX - start.x
-    const dy = e.clientY - start.y
-    const dt = Date.now() - start.t
-    if (Math.abs(dx) > 8 || Math.abs(dy) > 8 || dt > 300) return
-
-    // 点击交互元素/浮层时不 toggle
-    const target = e.target as HTMLElement
-    if (
-      target.closest(
-        'button, a, input, select, textarea, .sel-toolbar, .note-bubble, .tts-bar, .reader-bottom, .reader-top, .reader-tap-zone, .drawer, .sheet, .sheet-mask, .book-search',
-      )
-    )
-      return
-
-    // 优先关闭选择工具条 / 批注气泡
-    if (sel) {
-      clearSel()
-      return
-    }
-    if (note) {
-      setNote(null)
-      return
-    }
-
-    // 如果正在文字选择，不 toggle（让 handleSelectionEnd 处理批注）
-    const selection = window.getSelection()
-    if (selection && !selection.isCollapsed) return
-
-    setUiVisible((v) => !v)
-  }
-
-  const handleSelectionEnd = () => {
-    const selection = window.getSelection()
-    if (!selection || selection.isCollapsed || !selection.rangeCount) {
-      if (sel) setSel(null)
-      return
-    }
-    const text = selection.toString().trim()
-    if (!text) {
-      if (sel) setSel(null)
-      return
-    }
-    const rect = selection.getRangeAt(0).getBoundingClientRect()
-    const root = readerRef.current?.getBoundingClientRect()
-    const x = rect.left - (root?.left ?? 0) + rect.width / 2
-    const y = rect.top - (root?.top ?? 0) - 8
-    setSel({ text, x, y })
-  }
-
-  const doHighlight = (type: 'primary' | 'mint') => {
-    if (!book || !sel) return
-    useAnnotationStore.getState().add({
-      bookId: book.id,
-      chapterIndex: currentIndex,
-      start: 0,
-      end: sel.text.length,
-      text: sel.text,
-      type,
-    })
-    toast('已划线')
-    clearSel()
-  }
-
-  const openNote = () => {
-    if (!sel) return
-    setNote({ ...sel })
-    setNoteValue('')
-    setSel(null)
-    try {
-      window.getSelection()?.removeAllRanges()
-    } catch {
-      /* noop */
-    }
-  }
-
-  const saveNote = () => {
-    if (!book || !note) return
-    useAnnotationStore.getState().add({
-      bookId: book.id,
-      chapterIndex: currentIndex,
-      start: 0,
-      end: note.text.length,
-      text: note.text,
-      type: 'primary',
-      note: noteValue || undefined,
-    })
-    toast('已保存批注')
-    setNote(null)
-  }
-
-  const speakSelection = (text: string) => {
-    speakText(text)
-    clearSel()
-  }
-
   // ===== 书签 =====
   const allBookmarks = useBookmarkStore((s) => s.bookmarks)
   const bookmarks = useMemo(
@@ -896,7 +795,7 @@ export function Reader() {
       data-controls={bottomSafe ? 'on' : 'off'}
       ref={readerRef}
       onPointerDown={onReaderPointerDown}
-      onPointerUp={onReaderPointerUp}
+      onPointerUp={(e) => onReaderPointerUp(e, uiVisible, setUiVisible)}
     >
       {/* 亮度遮罩 */}
       {brightness < 1 && <div className="reader-dim" style={{ opacity: 1 - brightness }} />}
