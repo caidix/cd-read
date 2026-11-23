@@ -185,4 +185,6 @@ React 18.3（`package.json`）：自动批处理、Concurrent 特性可用；项
   - 正确范例：`BookDetail.tsx:75-90` 的 `cancelled` + `getState()` 模式；错误范例：直接 `.then(setState)` 无校验。
 - **搜索定位 effect 漏依赖**：高亮位置 `findHi` 变化时若 `content` 不变（同一章内切结果），effect 不触发 → 无法跳转。定位类 effect 必须把位置 state 纳入依赖。
 - **TTS 双启动**：`startTts` 手动 `speakSentence(0)` + effect 因 `ttsOpen` 又启动 = 双重朗读。启动逻辑只保留一个入口（effect），点击只设状态。卸载 cleanup 也只留一处。
+- **选区朗读被整章 effect 覆盖**（2026-11-23 review 修复）：`speakText` 设 `ttsOpen=true` 会触发 `[content,ttsOpen,loading]` effect 重播整章。修复用 `skipNextAutoStartRef` 标记跳过一次；且只在 `ttsOpen` 从 false→true 时标记（否则标记残留误伤后续换章续读）。
+- **切语速当前句用旧速率**：`ttsRateRef.current` 由独立 effect 异步同步，`changeRate` 内调 `speakSentence` 前必须先同步 ref，否则重播仍用旧值。
 - **书源 @js 不是真沙箱**：`new Function` 即便遮蔽 `window/fetch/document`，仍可通过注入对象的原型链逃逸（如 `java.constructor.constructor`）。当前策略是"参数遮蔽 + 无原型 json + 严格模式"的最小权限，依赖 DOM 的 @js 规则已失效；真隔离需 Worker/iframe，代价是书源规则改写。

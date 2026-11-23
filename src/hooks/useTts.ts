@@ -28,6 +28,10 @@ export function useTts({ content, loading, ttsRate, update }: UseTtsParams) {
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
   const ttsSentencesRef = useRef<string[]>([])
   const ttsRateRef = useRef(1)
+  /** 选区朗读标记：speakText 设置后跳过下一次自动启动 effect，避免整章重播覆盖选区 */
+  const skipNextAutoStartRef = useRef(false)
+  const ttsOpenRef = useRef(ttsOpen)
+  ttsOpenRef.current = ttsOpen
   const voicesRef = useRef(voices)
   voicesRef.current = voices
 
@@ -83,6 +87,8 @@ export function useTts({ content, loading, ttsRate, update }: UseTtsParams) {
     ttsSentencesRef.current = sents
     setTtsSentences(sents)
     setTtsIdx(0)
+    // 仅在 ttsOpen 从 false→true 时标记（否则 effect 不触发，标记会残留误伤后续续读）
+    if (!ttsOpenRef.current) skipNextAutoStartRef.current = true
     setTtsOpen(true)
     setTtsPlaying(true)
     speakSentence(0)
@@ -105,6 +111,8 @@ export function useTts({ content, loading, ttsRate, update }: UseTtsParams) {
 
   const changeRate = useCallback(() => {
     const next = [1, 1.5, 2, 0.5][([1, 1.5, 2, 0.5].indexOf(ttsRate) + 1) % 4]
+    // 同步 ref 后再重播，否则当前句仍用旧速率（store 更新是异步的）
+    ttsRateRef.current = next
     update({ ttsRate: next })
     if (ttsPlaying) speakSentence(ttsIdx)
   }, [ttsRate, ttsPlaying, speakSentence, ttsIdx, update])
@@ -119,6 +127,11 @@ export function useTts({ content, loading, ttsRate, update }: UseTtsParams) {
 
   /* 章节内容变化时，若正在听书则续读到新章节 */
   useEffect(() => {
+    // 选区朗读（speakText）自己启动了播放，跳过本次 effect 避免整章重播覆盖
+    if (skipNextAutoStartRef.current) {
+      skipNextAutoStartRef.current = false
+      return
+    }
     if (ttsOpen && !loading && content) {
       const sents = splitSentences(toParagraphs(content).join('\n'))
       ttsSentencesRef.current = sents
