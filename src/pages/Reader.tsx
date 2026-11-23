@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTts } from '@/hooks/useTts'
 import { useSelection } from '@/hooks/useSelection'
+import { useAutoReadSleep } from '@/hooks/useAutoReadSleep'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconChevronLeft,
@@ -197,16 +198,6 @@ export function Reader() {
   const autoReadSecondsRef = useRef(autoReadSeconds)
   autoReadSecondsRef.current = autoReadSeconds
 
-  // 自动阅读
-  const [autoRead, setAutoRead] = useState(false)
-  const autoReadRaf = useRef<number | null>(null)
-  const autoReadTimer = useRef<number | null>(null)
-
-  // 睡眠定时
-  const [sleepLeft, setSleepLeft] = useState<number | null>(null)
-  const [sleepPreset, setSleepPreset] = useState<number | null>(null)
-  const sleepTimerRef = useRef<number | null>(null)
-
   const readStartRef = useRef(Date.now())
   const addReadingMinutes = useCallback(() => {
     const ms = Date.now() - readStartRef.current
@@ -327,6 +318,30 @@ export function Reader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [book, source, chapters, isLocal, updateProgress, addReadingMinutes],
   )
+
+  // 自动阅读 + 睡眠定时（逻辑封装在 useAutoReadSleep）
+  const {
+    autoRead,
+    stopAutoRead,
+    toggleAutoRead,
+    sleepLeft,
+    sleepPreset,
+    applySleep,
+    stopSleep,
+  } = useAutoReadSleep({
+    mode,
+    ttsOpen,
+    scrollRef,
+    loadingRef,
+    currentIndexRef,
+    chaptersRef,
+    pagesRef,
+    pageIndexRef,
+    autoReadSecondsRef,
+    loadChapter,
+    goPage,
+    closeTts,
+  })
 
   /* 进入阅读即清除该书的更新提醒 */
   useEffect(() => {
@@ -451,139 +466,6 @@ export function Reader() {
       if (findHiTimer.current) clearTimeout(findHiTimer.current)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // ===== 自动阅读 =====
-  const stopAutoRead = useCallback(() => {
-    if (autoReadRaf.current != null) {
-      cancelAnimationFrame(autoReadRaf.current)
-      autoReadRaf.current = null
-    }
-    if (autoReadTimer.current != null) {
-      clearInterval(autoReadTimer.current)
-      autoReadTimer.current = null
-    }
-    setAutoRead(false)
-  }, [])
-
-  const startAutoRead = useCallback(() => {
-    if (typeof window === 'undefined') return
-    if (ttsOpen) {
-      toast('听书时无法自动阅读')
-      return
-    }
-    if (loadingRef.current) {
-      toast('章节加载中，请稍候')
-      return
-    }
-    setAutoRead(true)
-    if (mode === 'scroll') {
-      const node = scrollRef.current
-      if (!node) return
-      let last = performance.now()
-      const tick = (now: number) => {
-        const dt = (now - last) / 1000
-        last = now
-        const el = scrollRef.current
-        if (!el) {
-          stopAutoRead()
-          return
-        }
-        if (loadingRef.current) {
-          autoReadRaf.current = requestAnimationFrame(tick)
-          return
-        }
-        const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
-        if (atBottom) {
-          if (currentIndexRef.current < chaptersRef.current.length - 1) {
-            loadChapter(currentIndexRef.current + 1)
-            last = performance.now()
-            autoReadRaf.current = requestAnimationFrame(tick)
-            return
-          }
-          stopAutoRead()
-          toast('已读完本书')
-          return
-        }
-        el.scrollTop += (el.clientHeight / autoReadSecondsRef.current) * dt
-        autoReadRaf.current = requestAnimationFrame(tick)
-      }
-      autoReadRaf.current = requestAnimationFrame(tick)
-    } else {
-      const autoFlip = () => {
-        const ci = currentIndexRef.current
-        const pi = pageIndexRef.current
-        const pg = pagesRef.current
-        if (pi < pg - 1) {
-          goPage(1)
-        } else if (ci < chaptersRef.current.length - 1) {
-          loadChapter(ci + 1)
-        } else {
-          stopAutoRead()
-          toast('已读完本书')
-        }
-      }
-      autoReadTimer.current = window.setInterval(
-        autoFlip,
-        Math.max(1, autoReadSecondsRef.current) * 1000,
-      )
-    }
-  }, [mode, ttsOpen, loadChapter, goPage, stopAutoRead])
-
-  const toggleAutoRead = () => {
-    if (autoRead) stopAutoRead()
-    else startAutoRead()
-  }
-
-  // ===== 睡眠定时 =====
-  const finishSleep = useCallback(() => {
-    stopAutoRead()
-    closeTts()
-    toast('已到睡眠时间，已为你暂停')
-  }, [stopAutoRead])
-
-  const startSleep = (mins: number) => {
-    if (sleepTimerRef.current != null) clearInterval(sleepTimerRef.current)
-    setSleepLeft(mins * 60)
-    sleepTimerRef.current = window.setInterval(() => {
-      setSleepLeft((s) => {
-        if (s == null) return null
-        if (s <= 1) {
-          if (sleepTimerRef.current != null) {
-            clearInterval(sleepTimerRef.current)
-            sleepTimerRef.current = null
-          }
-          finishSleep()
-          setSleepPreset(null)
-          return null
-        }
-        return s - 1
-      })
-    }, 1000)
-  }
-
-  const stopSleep = () => {
-    if (sleepTimerRef.current != null) clearInterval(sleepTimerRef.current)
-    sleepTimerRef.current = null
-    setSleepLeft(null)
-    setSleepPreset(null)
-  }
-
-  const applySleep = (mins: number | null) => {
-    if (mins == null) stopSleep()
-    else {
-      startSleep(mins)
-      setSleepPreset(mins)
-    }
-  }
-
-  /* 卸载时清理自动阅读 / 睡眠定时计时器 */
-  useEffect(() => {
-    return () => {
-      if (autoReadRaf.current != null) cancelAnimationFrame(autoReadRaf.current)
-      if (autoReadTimer.current != null) clearInterval(autoReadTimer.current)
-      if (sleepTimerRef.current != null) clearInterval(sleepTimerRef.current)
-    }
   }, [])
 
   // ===== 书签 =====
