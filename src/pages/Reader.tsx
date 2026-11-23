@@ -125,6 +125,8 @@ export function Reader() {
   const [lineWidth, setLineWidth] = useState(initialPercent)
   const [pages, setPages] = useState(1)
   const [pageIndex, setPageIndex] = useState(0)
+  /** 翻页列宽（= inner 容器 clientWidth，与 CSS column-width 和 translateX 共用） */
+  const [columnWidth, setColumnWidth] = useState(0)
 
   // 换源 / 缓存全书
   const [sourceSheetOpen, setSourceSheetOpen] = useState(false)
@@ -154,6 +156,8 @@ export function Reader() {
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const pageInnerRef = useRef<HTMLDivElement>(null)
+  /** 翻页滑动起点（x, y, time），用于区分水平 swipe 与竖向滚动/点击 */
+  const swipeStartRef = useRef<{ x: number; y: number; t: number } | null>(null)
   /** 正文请求序号：自动翻章/换源时丢弃旧请求响应 */
   const chapterReqRef = useRef(0)
   const restoredRef = useRef(false)
@@ -221,6 +225,23 @@ export function Reader() {
       saveThrottled(p)
       return next
     })
+  }
+
+  /** 翻页滑动：水平位移 > 50px 且明显大于垂直位移才翻页，避免误触选择/滚动 */
+  const onPageTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0]
+    if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY, t: Date.now() }
+  }
+  const onPageTouchEnd = (e: React.TouchEvent) => {
+    const start = swipeStartRef.current
+    swipeStartRef.current = null
+    const t = e.changedTouches[0]
+    if (!start || !t) return
+    const dx = t.clientX - start.x
+    const dy = t.clientY - start.y
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    if (autoRead) stopAutoRead()
+    goPage(dx < 0 ? 1 : -1)
   }
 
   /* 本地书籍：从本地章节存储初始化目录（仅一次，避免 updateMeta 改 book 引用触发循环） */
@@ -388,8 +409,10 @@ export function Reader() {
       }
       prevIndexRef.current = currentIndex
     } else if (mode === 'page' && pageInnerRef.current) {
-      const w = pageInnerRef.current.scrollWidth
-      const total = Math.max(1, Math.round(w / window.innerWidth))
+      // 列宽用容器实际 clientWidth（扣 padding），与 CSS column-width / translateX 共用同一基准
+      const cw = pageInnerRef.current.clientWidth || window.innerWidth
+      if (cw !== columnWidth) setColumnWidth(cw)
+      const total = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / cw))
       setPages(total)
       if (!restoredRef.current) {
         const p = initialPercent > 0 ? Math.round(initialPercent * (total - 1)) : 0
@@ -414,9 +437,9 @@ export function Reader() {
     if (mode === 'scroll' && scrollRef.current) {
       const top = node.offsetTop - scrollRef.current.clientHeight / 3
       scrollRef.current.scrollTop = Math.max(0, top)
-    } else if (mode === 'page' && pageInnerRef.current) {
-      const totalPages = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / window.innerWidth))
-      const page = clamp(Math.round(node.offsetLeft / window.innerWidth), 0, totalPages - 1)
+    } else if (mode === 'page' && pageInnerRef.current && columnWidth > 0) {
+      const totalPages = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / columnWidth))
+      const page = clamp(Math.floor(node.offsetLeft / columnWidth), 0, totalPages - 1)
       setPageIndex(page)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -427,8 +450,9 @@ export function Reader() {
     if (mode !== 'page') return
     const onResize = () => {
       if (pageInnerRef.current) {
-        const total = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / window.innerWidth))
-        setPages(total)
+        const cw = pageInnerRef.current.clientWidth || window.innerWidth
+        setColumnWidth(cw)
+        setPages(Math.max(1, Math.round(pageInnerRef.current.scrollWidth / cw)))
       }
     }
     window.addEventListener('resize', onResize)
@@ -720,7 +744,8 @@ export function Reader() {
           className="reader-page"
           style={{ paddingLeft: padding, paddingRight: padding }}
           onMouseUp={handleSelectionEnd}
-          onTouchEnd={handleSelectionEnd}
+          onTouchStart={onPageTouchStart}
+          onTouchEnd={(e) => { onPageTouchEnd(e); handleSelectionEnd() }}
         >
           <div
             ref={pageInnerRef}
@@ -728,7 +753,9 @@ export function Reader() {
             data-anim={pageAnim}
             style={{
               ...contentStyle,
-              transform: `translateX(-${pageIndex * 100}vw)`,
+              // 列宽与位移同基准（clientWidth），避免 100vw 与容器实际宽度（扣 padding）错位累积
+              ['--reader-column-width' as string]: columnWidth > 0 ? `${columnWidth}px` : '100vw',
+              transform: `translateX(-${pageIndex * (columnWidth || window.innerWidth)}px)`,
             }}
           >
             <h1 className="rc-title">{chapter?.title}</h1>
