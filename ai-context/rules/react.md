@@ -177,7 +177,7 @@ React 18.3（`package.json`）：自动批处理、Concurrent 特性可用；项
 - **主题变量冻结**：CSS 自定义属性里的 `var()` 在声明所在元素（`:root`）即完成替换，热力令牌 `--heat-*` 在 sepia/dark 必须各自重声明，否则会把 light 值带进其他主题（`src/styles/theme.css:88-99` 注释）。
 - **Reader.tsx 体积过大**（57KB）：新增阅读功能优先拆到 `src/lib/` 或 `src/components/`，不要继续堆进该文件。
 - **`eslint-disable react-hooks/exhaustive-deps` 残留**：`Reader.tsx` 8 处、`BookDetail.tsx` 2 处，属技术债；新代码不得新增，存量逐步清理。
-- **`Reader.tsx` 1635 行**：核心阅读页，拆分属 L3 重构（需规划四阶段），`sop-check` 超长文件警告暂时保留；新增阅读功能优先拆到 `src/lib/` 或 `src/components/`。
+- **`Reader.tsx` 876 行**（已从 1650 拆出 10 模块 + 3 hook，见 `specs/20261123-reader-split/`）：用户决定不强行保证文件长度，`sop-check` 超长 WARN 保留、不调阈值；新增阅读功能优先放 `src/hooks/` 或 `src/components/reader/`，勿再堆回主文件。
 - **异步竞态三模式**（2026-11-23 修复，见 `specs/20261123-race-fix-and-js-sandbox/`）：
   - 单次加载（目录）→ `let cancelled = false` + cleanup 置 true，then/catch 内检查。
   - 可重复触发（切章/搜索）→ `useRef(0)` 序号，触发时 `++ref`，响应回来比对 `req === ref.current` 才写入。
