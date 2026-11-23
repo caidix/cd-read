@@ -3,6 +3,7 @@ import type { StoreApi } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { localForageStorage } from '@/lib/storage'
 import { fetchHtml } from '@/lib/fetcher'
+import { warn } from '@/lib/logger'
 import { parseSourceConfigs } from '@/services/sourceCodec'
 import { mergeSources } from '@/lib/sourceMerge'
 import { toast } from '@/components/Toast'
@@ -107,7 +108,7 @@ export const useSourceStore = create<SourceState>()(
             ok += 1
           } catch (e) {
             lastErr = e instanceof Error ? e.message : String(e)
-            console.warn(`[subscription] 刷新失败 ${sub.url}:`, e)
+            warn(`[subscription] 刷新失败 ${sub.url}:`, e)
           }
         }
         if (ok === 0) {

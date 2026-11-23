@@ -115,18 +115,6 @@ export function BookDetail() {
     return loadCatalog()
   }, [isLocal, bookUrl, source, retryKey, loadCatalog])
 
-  // 调试：从搜索结果点进详情时，在控制台打印「书源给予的信息」
-  useEffect(() => {
-    if (!searchItem) return
-    const srcInfo = source
-      ? { id: source.id, name: source.name, engine: source.engine ?? 'css', baseUrl: source.baseUrl }
-      : null
-    // eslint-disable-next-line no-console
-    console.info('[书源返回信息] 点进详情时源给予的信息：', { source: srcInfo, searchItem })
-    // 仅在挂载时打印一次（避免 StrictMode 双调用之外的重复）
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const ensureInShelf = (): BookShelfItem => {
     if (shelfBook) return shelfBook
     const created = addBook(searchItem!, source?.name ?? '未知源')

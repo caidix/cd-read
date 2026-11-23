@@ -2,6 +2,7 @@ import { fetchHtml } from '@/lib/fetcher'
 import { parseList, parseContent, parseNextPage } from '@/lib/parser'
 import { getCachedChapter, setCachedChapter, getCachedCatalog, setCachedCatalog } from '@/lib/storage'
 import { buildBookId, normalizeTitle } from '@/lib/utils'
+import { warn } from '@/lib/logger'
 import type { SourceConfig, BookSearchItem, ChapterItem } from '@/types'
 import {
   legadoSearchBooks,
@@ -51,7 +52,7 @@ async function searchBooksCss(
         }))
         .filter((b) => b.bookUrl && b.title)
     } catch (e) {
-      console.warn(`[search] 书源「${src.name}」失败:`, e)
+      warn(`[search] 书源「${src.name}」失败:`, e)
       return []
     }
   })
@@ -211,7 +212,7 @@ export async function findAltSources(
           return n.includes(target) || target.includes(n)
         })
     } catch (e) {
-      console.warn(`[alt] 书源「${src.name}」匹配失败:`, e)
+      warn(`[alt] 书源「${src.name}」匹配失败:`, e)
       return []
     }
   })

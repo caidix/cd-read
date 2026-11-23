@@ -14,7 +14,9 @@
 ## TypeScript 规范
 
 - `tsconfig.json` strict 模式；业务数据类型全部进 `src/types/`。
-- 禁止裸 `any`（当前 `src/` 仅 `lib/legadoRule.ts:35` 一处，带 eslint-disable 注释）。
+- 禁止裸 `any`；万能桩用精确类型别名（见 `src/lib/legadoRule.ts` 的 `AnyStub`）而非 `any`。
+- **console 统一出口**：业务代码禁止直接 `console.*`，有意降级日志走 `src/lib/logger.ts` 的 `warn/info`；调试性 `console.info` 直接移除。
+- **危险 API 统一出口**：书源 `@js` 规则执行必须走 `src/lib/jsRule.ts` 的 `runJsRule`（白名单参数 + try/catch），禁止在业务代码直接 `new Function` / `eval`。这两个集中出口已在 `sop.config.json` 的 `ignore` 登记豁免。
 - 接口命名 `XxxItem` / `XxxConfig`；组件 props 用 `interface XxxProps`。
 - 文件顶部用 `/** 注释 */` 说明模块职责（见 `src/types/book.ts`）。
 

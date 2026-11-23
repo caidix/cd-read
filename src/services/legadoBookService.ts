@@ -7,6 +7,8 @@ import {
 } from '@/lib/storage'
 import { buildBookId, normalizeTitle } from '@/lib/utils'
 import { resolveUrl } from '@/lib/parser'
+import { warn } from '@/lib/logger'
+import { runJsRule } from '@/lib/jsRule'
 import {
   evalRule,
   evalList,
@@ -34,14 +36,9 @@ function fetchOpts(source: SourceConfig) {
 function buildSearchUrl(searchUrl: string, keyword: string, page: number): string {
   const v = searchUrl.trim()
   if (v.startsWith('@js:')) {
-    try {
-      const fn = new Function('key', 'page', v.slice(4))
-      const out = fn(keyword, page)
-      return out ? String(out) : ''
-    } catch (e) {
-      console.warn('[legado] @js searchUrl 执行失败:', e)
-      return ''
-    }
+    const out = runJsRule(v.slice(4), { key: keyword, page })
+    if (!out) warn('[legado] @js searchUrl 执行失败，返回空')
+    return out
   }
   return v
     .replace(/\{\{key\}\}/g, encodeURIComponent(keyword))
@@ -140,7 +137,7 @@ export async function legadoSearchBooks(
         .map((r) => rowToSearchItem(r, src, realUrl))
         .filter((b) => b.bookUrl && b.title)
     } catch (e) {
-      console.warn(`[legado search] 书源「${src.name}」解析失败，已跳过:`, e)
+      warn(`[legado search] 书源「${src.name}」解析失败，已跳过:`, e)
       return []
     }
   })
@@ -292,7 +289,7 @@ export async function legadoFindAltSources(
           return n.includes(target) || target.includes(n)
         })
     } catch (e) {
-      console.warn(`[legado alt] 书源「${src.name}」解析失败，已跳过:`, e)
+      warn(`[legado alt] 书源「${src.name}」解析失败，已跳过:`, e)
       return []
     }
   })

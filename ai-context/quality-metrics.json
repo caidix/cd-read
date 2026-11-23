@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-23T02:32:00.648Z",
+  "updated": "2026-11-23T02:48:03.823Z",
   "metrics": {
     "bundleSizeKb": 347,
     "tscErrors": 0
@@ -12,6 +12,14 @@
         "tscErrors": 0
       },
       "note": "SOP 初始化基线 2026-11-23"
+    },
+    {
+      "date": "2026-11-23",
+      "metrics": {
+        "bundleSizeKb": 347,
+        "tscErrors": 0
+      },
+      "note": "代码熵修复后复采 2026-11-23"
     }
   ]
 }

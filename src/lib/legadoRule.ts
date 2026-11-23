@@ -2,6 +2,8 @@ import { load, type Cheerio, type CheerioAPI } from 'cheerio'
 import type { Element } from 'domhandler'
 import { decodeEntities } from '@/lib/utils'
 import { resolveUrl } from '@/lib/parser'
+import { warn } from '@/lib/logger'
+import { runJsRule } from '@/lib/jsRule'
 import type { LegadoSource, PostSearchConfig } from '@/types/legado'
 
 /**
@@ -31,11 +33,11 @@ export interface RuleCtx {
 }
 
 /** 通用「万能桩」：可被调用、可取任意属性，均返回空串——用于 @js 里的 java/base64 等 */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const anyStub: any = new Proxy(function () {}, {
+type AnyStub = ((...args: unknown[]) => string) & { [key: string]: AnyStub }
+const anyStub: AnyStub = new Proxy(function () {}, {
   get: () => anyStub,
   apply: () => '',
-})
+}) as unknown as AnyStub
 
 /** 解析选择器后缀 @attr / #text */
 function parseSelector(sel: string): { sel: string; attr?: string } {
@@ -50,7 +52,7 @@ function parseSelector(sel: string): { sel: string; attr?: string } {
 /** 执行 @js 规则（最佳努力，需浏览器 / WebView 运行时提供 document） */
 function runJs(code: string, ctx: RuleCtx): string {
   if (typeof document === 'undefined' && typeof DOMParser === 'undefined') {
-    console.warn('[legado] @js 规则需浏览器/WebView 运行时，当前环境无法执行')
+    warn('[legado] @js 规则需浏览器/WebView 运行时，当前环境无法执行')
     return ''
   }
   let doc: Document | null = ctx.doc ?? null
@@ -63,14 +65,16 @@ function runJs(code: string, ctx: RuleCtx): string {
   }
   if (!doc) return ''
   const src = { bookSourceUrl: ctx.baseUrl }
-  try {
-    const fn = new Function('document', 'baseUrl', 'src', 'java', 'base64', 'json', 'result', 'url', code)
-    const out = fn(doc, ctx.baseUrl, src, anyStub, anyStub, JSON, '', ctx.url)
-    return out == null ? '' : String(out)
-  } catch (e) {
-    console.warn('[legado] @js 执行失败:', e)
-    return ''
-  }
+  return runJsRule(code, {
+    document: doc,
+    baseUrl: ctx.baseUrl,
+    src,
+    java: anyStub,
+    base64: anyStub,
+    json: JSON,
+    result: '',
+    url: ctx.url,
+  })
 }
 
 /** 把 JSON 取值结果转换为字符串（对齐 cd-read 富文本的 \n\n 段落约定） */
@@ -141,7 +145,7 @@ export function evalRule(value: string | undefined, ctx: RuleCtx): string {
     return jsonValueToText(val)
   }
   if (v.startsWith('@xpath:')) {
-    console.warn('[legado] 暂不支持 @xpath 规则，返回空')
+    warn('[legado] 暂不支持 @xpath 规则，返回空')
     return ''
   }
   // ++ 拼接（最佳努力：逐项求值后拼接；纯文本片段在不匹配元素时降级为空）
@@ -165,7 +169,7 @@ export function evalRule(value: string | undefined, ctx: RuleCtx): string {
     try {
       $node = ctx.scope ? ctx.scope.find(sel) : ctx.$(sel)
     } catch (e) {
-      console.warn(`[legado] 选择器解析失败，返回空: "${sel}" —`, e instanceof Error ? e.message : e)
+      warn(`[legado] 选择器解析失败，返回空: "${sel}" —`, e instanceof Error ? e.message : e)
       return ''
     }
     if ($node.length === 0) return ''
@@ -217,7 +221,7 @@ export function evalList<T extends string>(
           try {
             obj[key] = evalRule(rule, childCtx)
           } catch (e) {
-            console.warn(`[legado] 字段规则求值失败，置空: ${key} —`, e instanceof Error ? e.message : e)
+            warn(`[legado] 字段规则求值失败，置空: ${key} —`, e instanceof Error ? e.message : e)
             obj[key] = ''
           }
         }
@@ -228,14 +232,14 @@ export function evalList<T extends string>(
   }
   // 列表层仍不支持 @js/@xpath 伪协议容器规则（该项解析无意义，直接跳过，不抛堆栈）
   if (v.startsWith('@js:') || v.startsWith('@xpath:')) {
-    console.warn(`[legado] 暂不支持列表级 @js/@xpath 容器规则，已跳过: ${v.slice(0, 24)}`)
+    warn(`[legado] 暂不支持列表级 @js/@xpath 容器规则，已跳过: ${v.slice(0, 24)}`)
     return []
   }
   let $nodes
   try {
     $nodes = ctx.scope ? ctx.scope.find(v) : ctx.$(v)
   } catch (e) {
-    console.warn(`[legado] 列表选择器解析失败，已跳过: "${v}" —`, e instanceof Error ? e.message : e)
+    warn(`[legado] 列表选择器解析失败，已跳过: "${v}" —`, e instanceof Error ? e.message : e)
     return []
   }
   const out: Array<Record<T, string>> = []
@@ -247,7 +251,7 @@ export function evalList<T extends string>(
         try {
           obj[key] = evalRule(rule, childCtx)
         } catch (e) {
-          console.warn(`[legado] 字段规则求值失败，置空: ${key} —`, e instanceof Error ? e.message : e)
+          warn(`[legado] 字段规则求值失败，置空: ${key} —`, e instanceof Error ? e.message : e)
           obj[key] = ''
         }
       }

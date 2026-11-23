@@ -177,3 +177,4 @@ React 18.3（`package.json`）：自动批处理、Concurrent 特性可用；项
 - **主题变量冻结**：CSS 自定义属性里的 `var()` 在声明所在元素（`:root`）即完成替换，热力令牌 `--heat-*` 在 sepia/dark 必须各自重声明，否则会把 light 值带进其他主题（`src/styles/theme.css:88-99` 注释）。
 - **Reader.tsx 体积过大**（57KB）：新增阅读功能优先拆到 `src/lib/` 或 `src/components/`，不要继续堆进该文件。
 - **`eslint-disable react-hooks/exhaustive-deps` 残留**：`Reader.tsx` 8 处、`BookDetail.tsx` 2 处，属技术债；新代码不得新增，存量逐步清理。
+- **`Reader.tsx` 1635 行**：核心阅读页，拆分属 L3 重构（需规划四阶段），`sop-check` 超长文件警告暂时保留；新增阅读功能优先拆到 `src/lib/` 或 `src/components/`。

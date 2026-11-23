@@ -2,6 +2,7 @@ import yaml from 'js-yaml'
 import JSON5 from 'json5'
 import type { SourceConfig } from '@/types'
 import { isLegadoFormat, parseLegadoSources } from '../lib/legadoCodec'
+import { warn } from '@/lib/logger'
 
 /**
  * 书源配置编解码
@@ -95,7 +96,7 @@ export function parseSourceConfigs(text: string): SourceConfig[] {
     throw new Error(`未解析到合法书源：${errors.join('；')}`)
   }
   if (errors.length) {
-    console.warn('[source] 部分书源跳过：', errors.join('；'))
+    warn('[source] 部分书源跳过：', errors.join('；'))
   }
   return out
 }
