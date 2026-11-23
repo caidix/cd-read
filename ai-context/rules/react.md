@@ -178,3 +178,11 @@ React 18.3（`package.json`）：自动批处理、Concurrent 特性可用；项
 - **Reader.tsx 体积过大**（57KB）：新增阅读功能优先拆到 `src/lib/` 或 `src/components/`，不要继续堆进该文件。
 - **`eslint-disable react-hooks/exhaustive-deps` 残留**：`Reader.tsx` 8 处、`BookDetail.tsx` 2 处，属技术债；新代码不得新增，存量逐步清理。
 - **`Reader.tsx` 1635 行**：核心阅读页，拆分属 L3 重构（需规划四阶段），`sop-check` 超长文件警告暂时保留；新增阅读功能优先拆到 `src/lib/` 或 `src/components/`。
+- **异步竞态三模式**（2026-11-23 修复，见 `specs/20261123-race-fix-and-js-sandbox/`）：
+  - 单次加载（目录）→ `let cancelled = false` + cleanup 置 true，then/catch 内检查。
+  - 可重复触发（切章/搜索）→ `useRef(0)` 序号，触发时 `++ref`，响应回来比对 `req === ref.current` 才写入。
+  - 串行循环（全书搜索）→ token ref，每次新搜索 `++token`，循环每次 await 前后校验，关闭时递增使在途失效。
+  - 正确范例：`BookDetail.tsx:75-90` 的 `cancelled` + `getState()` 模式；错误范例：直接 `.then(setState)` 无校验。
+- **搜索定位 effect 漏依赖**：高亮位置 `findHi` 变化时若 `content` 不变（同一章内切结果），effect 不触发 → 无法跳转。定位类 effect 必须把位置 state 纳入依赖。
+- **TTS 双启动**：`startTts` 手动 `speakSentence(0)` + effect 因 `ttsOpen` 又启动 = 双重朗读。启动逻辑只保留一个入口（effect），点击只设状态。卸载 cleanup 也只留一处。
+- **书源 @js 不是真沙箱**：`new Function` 即便遮蔽 `window/fetch/document`，仍可通过注入对象的原型链逃逸（如 `java.constructor.constructor`）。当前策略是"参数遮蔽 + 无原型 json + 严格模式"的最小权限，依赖 DOM 的 @js 规则已失效；真隔离需 Worker/iframe，代价是书源规则改写。
