@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react'
+﻿import { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconChevronLeft,
@@ -37,8 +37,18 @@ import { SourceSwitchSheet } from '@/components/SourceSwitchSheet'
 import { getCachedChapter } from '@/lib/storage'
 import { CatalogList } from '@/components/CatalogList'
 import { StateView } from '@/components/StateView'
+import { Highlighted } from '@/components/reader/Highlighted'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
+import {
+  TTS_RATES,
+  splitSentences,
+  formatSleep,
+  parseBlockHeading,
+  isSeparator,
+  makeSnippet,
+  type DrawerTab,
+} from '@/lib/readerUtils'
 import type { BookShelfItem, ChapterItem, ReaderTheme, Annotation } from '@/types'
 
 interface LocState {
@@ -54,74 +64,6 @@ const READER_THEMES: { key: ReaderTheme; label: string; Icon: typeof IconSun }[]
   { key: 'sepia', label: '护眼', Icon: IconBook },
   { key: 'dark', label: '暗黑', Icon: IconMoon },
 ]
-
-const TTS_RATES = [1, 1.5, 2, 0.5]
-
-/** 按句切分（中文 / 英文 / 换行） */
-function splitSentences(text: string): string[] {
-  return text
-    .split(/(?<=[。！？!?\n])/)
-    .map((s) => s.trim())
-    .filter(Boolean)
-}
-
-function escapeRegExp(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-/** 秒 → m:ss */
-function formatSleep(s: number): string {
-  const m = Math.floor(s / 60)
-  const sec = s % 60
-  return `${m}:${sec.toString().padStart(2, '0')}`
-}
-
-/** 识别带 # 标记的标题块（epub/md 解析产物），返回层级与文本 */
-function parseBlockHeading(p: string): { level: number; text: string } | null {
-  const m = p.match(/^(#{1,6})\s+(.+?)\s*$/)
-  if (m && p.length <= 120) return { level: m[1].length, text: m[2] }
-  return null
-}
-
-/** 场景分隔符：*** / --- / ___ / ~~~ / ※※※ / ••• 等（单行重复字符 ≥3） */
-function isSeparator(p: string): boolean {
-  const t = p.trim().replace(/\s+/g, '')
-  if (t.length < 3) return false
-  const ch = t[0]
-  if ('*_-~•·※='.includes(ch)) {
-    return t.split('').every((c) => c === ch)
-  }
-  return false
-}
-
-/** 在段落中按批注文本包裹高亮 */
-function renderHighlights(text: string, anns: Annotation[]): React.ReactNode {
-  if (!anns.length) return text
-  const uniq = Array.from(new Set(anns.map((a) => a.text)))
-  const re = new RegExp(`(${uniq.map(escapeRegExp).join('|')})`, 'g')
-  const parts = text.split(re)
-  return parts.map((part, i) => {
-    const ann = anns.find((a) => a.text === part)
-    if (ann) {
-      return (
-        <mark key={i} className={ann.type === 'mint' ? 'hl-mint' : 'hl-primary'}>
-          {part}
-        </mark>
-      )
-    }
-    return part
-  })
-}
-
-function makeSnippet(content: string, pos: number, len: number) {
-  const start = Math.max(0, pos - 12)
-  const before = (start > 0 ? '…' : '') + content.slice(start, pos)
-  const match = content.slice(pos, pos + len)
-  const after = content.slice(pos + len, pos + len + 20) + (pos + len + 20 < content.length ? '…' : '')
-  return { before, match, after }
-}
-
-type DrawerTab = 'toc' | 'bookmark' | 'note'
 
 export function Reader() {
   const { id = '' } = useParams()
@@ -1035,31 +977,31 @@ export function Reader() {
       if (tier === 1)
         return (
           <h2 key={i} className="rc-h1">
-            {renderHighlights(h.text, chapterAnns)}
+            <Highlighted text={h.text} anns={chapterAnns} />
           </h2>
         )
       if (tier === 2)
         return (
           <h3 key={i} className="rc-h2">
-            {renderHighlights(h.text, chapterAnns)}
+            <Highlighted text={h.text} anns={chapterAnns} />
           </h3>
         )
       return (
         <h4 key={i} className="rc-h3">
-          {renderHighlights(h.text, chapterAnns)}
+          <Highlighted text={h.text} anns={chapterAnns} />
         </h4>
       )
     }
-    let inner: React.ReactNode = renderHighlights(p, chapterAnns)
+    let inner: React.ReactNode = <Highlighted text={p} anns={chapterAnns} />
     if (findHi && findHi.chapterIndex === currentIndex && findHi.paraIndex === i) {
       const before = p.slice(0, findHi.localStart)
       const match = p.slice(findHi.localStart, findHi.localEnd)
       const after = p.slice(findHi.localEnd)
       inner = (
         <>
-          {renderHighlights(before, chapterAnns)}
+          <Highlighted text={before} anns={chapterAnns} />
           <mark className="hl-find">{match}</mark>
-          {renderHighlights(after, chapterAnns)}
+          <Highlighted text={after} anns={chapterAnns} />
         </>
       )
     }
