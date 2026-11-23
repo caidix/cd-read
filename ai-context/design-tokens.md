@@ -12,7 +12,7 @@
 
 - `:root` 定义全局默认令牌（主色 / 辅助色 / 功能色 / 排版 / 间距 / 圆角 / 阴影 / 动效 / 热力）。
 - 四套主题块覆盖语义色：`[data-theme='light|frost|sepia|dark']`（`theme.css:103/118/132/152`）。
-- 阅读页独立主题块：`[data-reader-theme='light|frost|sepia|dark']`（`theme.css:183/203/223/243`），覆盖 `--reader-*` 并同步覆盖全局语义背景/文字变量，避免控件栏割裂。
+- 阅读页主题块：`[data-reader-theme='light|frost|sepia|dark']`（`theme.css:183/203/223/243`），覆盖 `--reader-*` 并同步覆盖全局语义背景/文字变量，避免控件栏割裂。**取值已与全局主题统一**（都来自 `useSettingStore.theme`，2026-11-23 修复），不再是独立配置。
 - **切换方式**：`data-theme` 属性切换（非 class）。首屏防闪烁脚本在 `index.html:21-22` 读 localStorage `cdread-theme`；`App.tsx:37-39` 的 `useEffect` 写 `document.documentElement.setAttribute('data-theme', theme)`；`useSettingStore` persist 保存（`useSettingStore.ts:25`）。
 - **sop.config.json 已登记**：`colorAllowPatterns` 豁免 `src/styles/theme.css`（token 真源定义色值不算违规）。
 
@@ -131,7 +131,7 @@
 ## 已知例外
 
 - **`src/styles/theme.css` 整文件**：token 定义真源，四主题块内的裸色值是变量定义，不是违规。已在 `sop.config.json` 的 `colorAllowPatterns` 登记豁免。
-- **阅读页 `--reader-*` 独立色值块**：阅读主题设计上独立于全局主题（用户可分别设置），其主题块内的色值等价于 token 定义，已随 `theme.css` 一并豁免。
+- **阅读页 `--reader-*` 色值块**：主题配置已统一到 `useSettingStore`（用户不分别设置），但 CSS 仍用独立属性块覆盖 `--reader-*` 以避免控件栏割裂——块内色值等价于 token 定义，已随 `theme.css` 一并豁免。
 - **（2026-11-23 已清理）**：原本 `components.css`/`reader.css`/`global.css` 有 14 处裸 `#fff`、15 处 rgba、`var(--x, fallback)` 兜底色，已全部提升为 `--text-on-primary`/`--sw-*`/`--scrim-*`/`--shadow-*` 等 token，并从 `sop.config.json` 的 `colorAllowPatterns` 移除样式文件豁免——**样式层硬编码色值门禁现已生效**，勿再新增裸色值。
 
 每条例外都有明确原因；没有原因的例外会被后续当成漏洞删掉。

@@ -66,7 +66,7 @@
 ## 五、核心认知（只放结论）
 
 - **路由**：手写路由表在 `src/App.tsx`（`BrowserRouter > Routes`），新增页面不会自动注册，必须同步改此文件。
-- **主题**：`data-theme` 属性切换 light/frost/sepia/dark（`src/styles/theme.css`）；阅读页独立 `data-reader-theme`。首屏防闪烁脚本在 `index.html`。
+- **主题**：单一真源 `useSettingStore.theme`，`data-theme` 全局切换 light/frost/sepia/dark（`src/styles/theme.css`）；阅读页 `data-reader-theme` 跟随同一值（不再独立配置）。首屏防闪烁脚本在 `index.html`。
 - **书源**：规则化配置驱动（cheerio + axios 解析），新增书源只加配置，不改解析代码。
 - **状态**：8 个 Zustand store 按域拆分（`src/store/`），统一 `create<T>()(persist(...))`；阅读态与书架态隔离。
 - **持久化**：localForage 大容量缓存 + Zustand persist；书籍主键 `id = hash(sourceId + bookUrl)`。
