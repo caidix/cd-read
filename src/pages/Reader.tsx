@@ -226,9 +226,13 @@ export function Reader() {
   const findHiTimer = useRef<number | null>(null)
   const findHiRef = useRef(findHi)
   findHiRef.current = findHi
+  /** 全书搜索 token：关闭搜索/换关键词时使在途串行搜索失效 */
+  const searchTokenRef = useRef(0)
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const pageInnerRef = useRef<HTMLDivElement>(null)
+  /** 正文请求序号：自动翻章/换源时丢弃旧请求响应 */
+  const chapterReqRef = useRef(0)
   const restoredRef = useRef(false)
   const prevIndexRef = useRef(currentIndex)
   const currentIndexRef = useRef(currentIndex)
@@ -316,20 +320,29 @@ export function Reader() {
       setChapters(localChaps.map((c, i) => ({ index: i, title: c.title, url: '' })))
       updateMeta(book.id, { totalChapters: localChaps.length })
     }
+    // 只依赖 id：updateMeta 会改 book 引用，若依赖整个 book 会无限触发
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [book?.id, isLocal])
 
-  /* 在线书籍：未携带目录则自行拉取 */
+  /* 在线书籍：未携带目录则自行拉取（cancelled 防卸载/换源后旧目录覆盖） */
   useEffect(() => {
     if (chapters.length > 0 || !book || !source) return
+    let cancelled = false
     getCatalog(source, book.bookUrl)
       .then((list) => {
+        if (cancelled) return
         setChapters(list)
         if (book.id) updateMeta(book.id, { totalChapters: list.length })
       })
-      .catch(() => toast('目录加载失败'))
+      .catch(() => {
+        if (!cancelled) toast('目录加载失败')
+      })
+    return () => {
+      cancelled = true
+    }
+    // source 由 bookUrl 派生；chapters.length 变化只触发一次拉取，补 bookUrl 以覆盖换源
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book?.id, source, chapters.length])
+  }, [book?.id, book?.bookUrl, source, chapters.length])
 
   const loadChapter = useCallback(
     (index: number) => {
@@ -355,16 +368,21 @@ export function Reader() {
         setLoading(false)
         return
       }
+      const req = ++chapterReqRef.current
       getChapterContent(source, book.id, chapters[idx])
         .then((text) => {
+          if (req !== chapterReqRef.current) return
           setContent(text)
           setLoading(false)
         })
         .catch(() => {
+          if (req !== chapterReqRef.current) return
           setError(true)
           setLoading(false)
         })
     },
+    // loadChapter 依赖 book/chapters 对象；补全会导致"更新进度→改引用→再加载"循环，
+    // 故只依赖稳定值，内容读取走 useCallback 闭包内的最新快照
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [book, source, chapters, isLocal, updateProgress, addReadingMinutes],
   )
@@ -372,8 +390,7 @@ export function Reader() {
   /* 进入阅读即清除该书的更新提醒 */
   useEffect(() => {
     if (book?.id) clearUpdate(book.id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [book?.id])
+  }, [book?.id, clearUpdate])
 
   /** 整本缓存：逐章拉取写入本地 */
   const handleCacheAll = async () => {
@@ -461,8 +478,9 @@ export function Reader() {
         setPageIndex(page)
       }
     }
+    // findHi 必须入依赖：同一章内切换搜索结果时 content 不变，缺它则不重新定位
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content, mode, loading])
+  }, [content, mode, loading, findHi])
 
   /* 窗口尺寸变化重算翻页 */
   useEffect(() => {
@@ -533,8 +551,7 @@ export function Reader() {
     setTtsSentences(sents)
     setTtsIdx(0)
     setTtsOpen(true)
-    setTtsPlaying(true)
-    speakSentence(0)
+    // 朗读启动统一交给下方 [content, ttsOpen, loading] effect，避免双启动
   }
 
   const toggleTts = () => {
@@ -580,15 +597,6 @@ export function Reader() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [content, ttsOpen, loading])
-
-  /* 离开阅读页时停止听书，避免语音驻留后台 */
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel()
-      }
-    }
-  }, [])
 
   // ===== 自动阅读 =====
   const stopAutoRead = useCallback(() => {
@@ -901,6 +909,7 @@ export function Reader() {
   // ===== 全书搜索（列出全部匹配 + 记录段落偏移以供精确定位） =====
   const runBookSearch = async (key: string) => {
     setSearchKey(key)
+    const token = ++searchTokenRef.current
     if (!key.trim() || !book) {
       setSearchResults([])
       setSearchTotal(0)
@@ -946,10 +955,13 @@ export function Reader() {
       chaps.forEach((c, idx) => collect(c.content, idx, c.title))
     } else {
       for (const ch of chapters) {
+        if (token !== searchTokenRef.current) return
         const txt = await getCachedChapter(book.id, ch.index)
+        if (token !== searchTokenRef.current) return
         if (txt) collect(txt, ch.index, ch.title)
       }
     }
+    if (token !== searchTokenRef.current) return
     setSearchResults(results)
     setSearchTotal(total)
     setSearchCursor(-1)
@@ -960,6 +972,7 @@ export function Reader() {
     setSel(null)
   }
   const closeSearch = () => {
+    searchTokenRef.current++
     setSearchOpen(false)
     setSearchResults([])
     setSearchKey('')
