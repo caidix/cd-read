@@ -169,6 +169,8 @@
   position: relative;
   padding-top: 56px;
   padding-bottom: 28px;
+  /* 裁剪到 content box：overflow 只裁到 padding box，多列 transform 会从左右 padding 条带露出相邻列 */
+  clip-path: inset(0 var(--page-padding, 0px));
   transition: padding-top var(--duration-base) var(--ease-standard);
 }
 .reader[data-controls='on'] .reader-page {

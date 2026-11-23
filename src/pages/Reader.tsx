@@ -160,8 +160,6 @@ export function Reader() {
   const pageInnerRef = useRef<HTMLDivElement>(null)
   /** 翻页滑动起点（x, y, time），用于区分水平 swipe 与竖向滚动/点击 */
   const swipeStartRef = useRef<{ x: number; y: number; t: number } | null>(null)
-  /** swipe 已翻页后抑制紧随的合成 click，避免连翻两页 */
-  const swipeHandledRef = useRef(false)
   /** 正文请求序号：自动翻章/换源时丢弃旧请求响应 */
   const chapterReqRef = useRef(0)
   const restoredRef = useRef(false)
@@ -244,7 +242,6 @@ export function Reader() {
     const dx = t.clientX - start.x
     const dy = t.clientY - start.y
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    swipeHandledRef.current = true
     if (autoRead) stopAutoRead()
     goPage(dx < 0 ? 1 : -1)
   }
@@ -776,24 +773,15 @@ export function Reader() {
       ) : (
         <div
           className="reader-page"
-          style={{ paddingLeft: padding, paddingRight: padding }}
+          style={{
+            paddingLeft: padding,
+            paddingRight: padding,
+            // 裁剪边界对齐 padding 外沿，消除多列 transform 时左右露出的相邻页
+            ['--page-padding' as string]: `${padding}px`,
+          }}
           onMouseUp={handleSelectionEnd}
           onTouchStart={onPageTouchStart}
           onTouchEnd={(e) => { onPageTouchEnd(e); handleSelectionEnd() }}
-          onClick={(e) => {
-            // swipe 已翻页则吞掉紧随的 click，避免连翻两页
-            if (swipeHandledRef.current) {
-              swipeHandledRef.current = false
-              return
-            }
-            // 有文字选区时不翻页（让选择/批注正常）；无选区时按点击位置左右半区翻页
-            const selection = window.getSelection()
-            if (selection && !selection.isCollapsed) return
-            const rect = e.currentTarget.getBoundingClientRect()
-            const isRight = e.clientX - rect.left > rect.width / 2
-            if (autoRead) stopAutoRead()
-            goPage(isRight ? 1 : -1)
-          }}
         >
           <div
             ref={pageInnerRef}
