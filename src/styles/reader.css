@@ -197,21 +197,6 @@
 .reader-page-inner .reader-paragraph {
   break-inside: avoid;
 }
-.reader-tap-layer {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  justify-content: space-between;
-  z-index: 5;
-  pointer-events: none;
-}
-/* 全屏左右半区点击翻页：中间不再有"点了不翻页"的死区 */
-.reader-tap-zone {
-  height: 100%;
-  width: 50%;
-  pointer-events: auto;
-}
-
 /* 亮度遮罩 */
 .reader-dim {
   position: absolute;

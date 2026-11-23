@@ -50,7 +50,7 @@ export function useSelection({ bookId, chapterIndex, speakText }: UseSelectionPa
     const target = e.target as HTMLElement
     if (
       target.closest(
-        'button, a, input, select, textarea, .sel-toolbar, .note-bubble, .tts-bar, .reader-bottom, .reader-top, .reader-tap-zone, .drawer, .sheet, .sheet-mask, .book-search',
+        'button, a, input, select, textarea, .sel-toolbar, .note-bubble, .tts-bar, .reader-bottom, .reader-top, .drawer, .sheet, .sheet-mask, .book-search',
       )
     )
       return

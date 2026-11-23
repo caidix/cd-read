@@ -18,6 +18,8 @@
   },
   "dependencies": {
     "@capacitor-community/http": "^1.4.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/status-bar": "^6.0.2",
     "@tabler/icons-react": "^3.11.0",
     "axios": "^1.7.7",
     "cheerio": "^1.0.0",
@@ -36,10 +38,8 @@
   "devDependencies": {
     "@capacitor/android": "^6.1.2",
     "@capacitor/cli": "^6.1.2",
-    "@capacitor/core": "^6.1.2",
     "@capacitor/ios": "^6.1.2",
     "@capacitor/splash-screen": "^6.0.2",
-    "@capacitor/status-bar": "^6.0.2",
     "@types/js-yaml": "^4.0.9",
     "@types/lodash": "^4.17.7",
     "@types/react": "^18.3.5",

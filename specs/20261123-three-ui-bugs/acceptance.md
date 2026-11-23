@@ -38,3 +38,4 @@
 - StatusBar 异步 API 用 `.catch()` 而非 try/catch（Promise rejection 抓不到）。
 - 翻页点击区从 56px 边条改 50% 半区后，需人工确认不与文字选择冲突（tap-zone 在 useSelection 排除列表中）。
 - Android 真机未验证，状态栏 hide/show 需真机回归。
+- **Review 后回归修复**（同日）：全屏 tap-zone 覆盖层导致 page 模式文字选择/批注失效 + uiVisible 无法 toggle（P1）→ 删除覆盖层，改内容容器 onClick 按 clientX 判断左右半区，有选区时不翻页；swipe 加 click 抑制标记防双翻。状态栏 ref 时序（hide 异步期间 uiVisible 变化丢失）→ then 里用 uiVisibleRef 补同步。resize 未 clamp pageIndex → 已补。Capacitor core/status-bar 从 devDeps 移入 dependencies 并同步 lock。

@@ -160,6 +160,8 @@ export function Reader() {
   const pageInnerRef = useRef<HTMLDivElement>(null)
   /** 翻页滑动起点（x, y, time），用于区分水平 swipe 与竖向滚动/点击 */
   const swipeStartRef = useRef<{ x: number; y: number; t: number } | null>(null)
+  /** swipe 已翻页后抑制紧随的合成 click，避免连翻两页 */
+  const swipeHandledRef = useRef(false)
   /** 正文请求序号：自动翻章/换源时丢弃旧请求响应 */
   const chapterReqRef = useRef(0)
   const restoredRef = useRef(false)
@@ -242,6 +244,7 @@ export function Reader() {
     const dx = t.clientX - start.x
     const dy = t.clientY - start.y
     if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return
+    swipeHandledRef.current = true
     if (autoRead) stopAutoRead()
     goPage(dx < 0 ? 1 : -1)
   }
@@ -453,8 +456,11 @@ export function Reader() {
     const onResize = () => {
       if (pageInnerRef.current) {
         const cw = pageInnerRef.current.clientWidth || window.innerWidth
+        const total = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / cw))
         setColumnWidth(cw)
-        setPages(Math.max(1, Math.round(pageInnerRef.current.scrollWidth / cw)))
+        setPages(total)
+        // 列数减少时收敛页码，避免平移到内容外出现空白页
+        setPageIndex((prev) => Math.min(prev, total - 1))
       }
     }
     window.addEventListener('resize', onResize)
@@ -463,10 +469,17 @@ export function Reader() {
 
   /* 原生状态栏：进入阅读页隐藏，点击显示控件时一起显示，离开恢复（web 环境无操作） */
   const statusBarReadyRef = useRef(false)
+  const uiVisibleRef = useRef(uiVisible)
+  uiVisibleRef.current = uiVisible
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return
     StatusBar.hide()
-      .then(() => { statusBarReadyRef.current = true })
+      .then(() => {
+        statusBarReadyRef.current = true
+        // hide 异步完成期间 uiVisible 可能已变化，补同步一次避免状态栏与控件不同步
+        const sync = uiVisibleRef.current ? StatusBar.show() : StatusBar.hide()
+        sync.catch(() => { /* 忽略 */ })
+      })
       .catch(() => { /* 原生 API 不可用时降级 */ })
     return () => {
       statusBarReadyRef.current = false
@@ -767,6 +780,20 @@ export function Reader() {
           onMouseUp={handleSelectionEnd}
           onTouchStart={onPageTouchStart}
           onTouchEnd={(e) => { onPageTouchEnd(e); handleSelectionEnd() }}
+          onClick={(e) => {
+            // swipe 已翻页则吞掉紧随的 click，避免连翻两页
+            if (swipeHandledRef.current) {
+              swipeHandledRef.current = false
+              return
+            }
+            // 有文字选区时不翻页（让选择/批注正常）；无选区时按点击位置左右半区翻页
+            const selection = window.getSelection()
+            if (selection && !selection.isCollapsed) return
+            const rect = e.currentTarget.getBoundingClientRect()
+            const isRight = e.clientX - rect.left > rect.width / 2
+            if (autoRead) stopAutoRead()
+            goPage(isRight ? 1 : -1)
+          }}
         >
           <div
             ref={pageInnerRef}
@@ -781,22 +808,6 @@ export function Reader() {
           >
             <h1 className="rc-title">{chapter?.title}</h1>
             {paragraphs.map((p, i) => renderBlock(p, i))}
-          </div>
-          <div className="reader-tap-layer">
-            <div
-              className="reader-tap-zone"
-              onClick={() => {
-                if (autoRead) stopAutoRead()
-                goPage(-1)
-              }}
-            />
-            <div
-              className="reader-tap-zone"
-              onClick={() => {
-                if (autoRead) stopAutoRead()
-                goPage(1)
-              }}
-            />
           </div>
         </div>
       )}
