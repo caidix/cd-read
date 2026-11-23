@@ -49,29 +49,24 @@ function parseSelector(sel: string): { sel: string; attr?: string } {
   return { sel, attr: undefined }
 }
 
-/** 执行 @js 规则（最佳努力，需浏览器 / WebView 运行时提供 document） */
+/** 执行 @js 规则（最小权限：不注入 document，规则仅能访问白名单参数） */
 function runJs(code: string, ctx: RuleCtx): string {
   if (typeof document === 'undefined' && typeof DOMParser === 'undefined') {
     warn('[legado] @js 规则需浏览器/WebView 运行时，当前环境无法执行')
     return ''
   }
-  let doc: Document | null = ctx.doc ?? null
-  if (!doc && typeof DOMParser !== 'undefined') {
-    try {
-      doc = new DOMParser().parseFromString(ctx.html, 'text/html')
-    } catch {
-      doc = null
-    }
-  }
-  if (!doc) return ''
   const src = { bookSourceUrl: ctx.baseUrl }
+  // json 用无原型包装，避免规则代码经 JSON.constructor.constructor 逃逸到全局
+  const json = Object.assign(Object.create(null) as Record<string, unknown>, {
+    parse: (s: string) => JSON.parse(s),
+    stringify: (v: unknown) => JSON.stringify(v),
+  })
   return runJsRule(code, {
-    document: doc,
     baseUrl: ctx.baseUrl,
     src,
     java: anyStub,
     base64: anyStub,
-    json: JSON,
+    json,
     result: '',
     url: ctx.url,
   })
