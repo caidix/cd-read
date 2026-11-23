@@ -13,7 +13,7 @@
     "hardcodedColor": true
   },
   "ignore": ["**/*.test.*", "**/*.spec.*", "**/node_modules/**", "**/dist/**", "**/build/**", "scripts/**", "src/lib/logger.ts", "src/lib/jsRule.ts"],
-  "colorAllowPatterns": ["src/styles/theme.css", "src/styles/components.css", "src/styles/reader.css", "src/styles/global.css"],
+  "colorAllowPatterns": ["src/styles/theme.css"],
   "regressionGuards": {
     "bundleSizeKb": { "baseline": 347, "maxDeltaPct": 10 },
     "coveragePct": { "min": null },

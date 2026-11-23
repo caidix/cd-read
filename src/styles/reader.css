@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    阅读页（沉浸式 · 对齐 prototype/cd-read-prototype.html）
    主题由 data-reader-theme 切换；背景/文字跟随阅读主题，无闪烁 transition。
    ============================================================ */
@@ -8,8 +8,8 @@
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: var(--reader-bg, #fff);
-  color: var(--reader-text, #1a1a1a);
+  background: var(--reader-bg);
+  color: var(--reader-text);
   overflow: hidden;
 }
 
@@ -29,7 +29,7 @@
   top: 0;
   padding: 14px 16px;
   padding-top: max(14px, env(safe-area-inset-top, 0));
-  background: linear-gradient(var(--bg-elevated), rgba(0, 0, 0, 0));
+  background: linear-gradient(var(--bg-elevated), transparent);
   flex-direction: row;
   align-items: center;
   gap: 10px;
@@ -37,7 +37,7 @@
 .reader-bottom {
   bottom: 0;
   padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0));
-  background: linear-gradient(rgba(0, 0, 0, 0), var(--bg-elevated));
+  background: linear-gradient(transparent, var(--bg-elevated));
 }
 .reader-hidden {
   opacity: 0;
@@ -83,7 +83,7 @@
   padding: 56px 26px 28px;
   font-size: var(--reader-fs, 18px);
   line-height: var(--reader-lh, 1.9);
-  color: var(--reader-text, #1a1a1a);
+  color: var(--reader-text);
   -webkit-overflow-scrolling: touch;
   transition: opacity var(--duration-fast) var(--ease-standard),
     padding-top var(--duration-base) var(--ease-standard);
@@ -191,7 +191,7 @@
 }
 .reader-page-inner[data-anim='cover'] {
   transition: transform var(--duration-slow) var(--ease-out);
-  box-shadow: -14px 0 28px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--shadow-drawer);
 }
 .reader-page-inner .reader-paragraph {
   break-inside: avoid;
@@ -214,7 +214,7 @@
 .reader-dim {
   position: absolute;
   inset: 0;
-  background: #000;
+  background: var(--dim-overlay);
   pointer-events: none;
   z-index: 30;
   transition: opacity var(--duration-base) var(--ease-standard);
@@ -578,12 +578,12 @@
 .catalog-range-chip-active {
   border-color: var(--color-primary);
   background: var(--color-primary);
-  color: #fff;
-  box-shadow: 0 2px 8px rgba(64, 128, 255, 0.25);
+  color: var(--text-on-primary);
+  box-shadow: var(--shadow-chip-primary);
 }
 /* 当前阅读章节所在但未选中的 Tab：显示小圆点提示 */
 .catalog-range-chip-has-current {
-  border-color: var(--color-primary-light, #80b0ff);
+  border-color: var(--color-primary-light);
   color: var(--color-primary);
 }
 .catalog-range-label {
@@ -665,7 +665,7 @@
 }
 .catalog-empty-hint {
   font-size: 12px;
-  color: var(--text-quaternary, #ccc);
+  color: var(--text-quaternary);
   margin: 0;
 }
 

@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
    CD-Read 组件样式（对齐 prototype/cd-read-prototype.html）
    变量命名遵循 design-tokens.md；主题切换无 transition（防闪烁）。
    ============================================================ */
@@ -253,7 +253,7 @@
   top: 0;
   bottom: 0;
   width: 18%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 100%);
+  background: linear-gradient(90deg, var(--glint-light), var(--glint-transparent) 100%);
   pointer-events: none;
 }
 .cover img {
@@ -275,7 +275,7 @@
 }
 .cover-title {
   position: relative;
-  color: #fff;
+  color: var(--text-on-primary);
   font-weight: var(--fw-semibold);
   font-size: 12px;
   line-height: 1.3;
@@ -290,9 +290,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   word-break: break-word;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  text-shadow: 0 1px 3px var(--text-shadow-overlay);
   /* 底部渐变遮罩，确保文字在任何封底色上都清晰可读 */
-  background: linear-gradient(transparent 0%, rgba(0, 0, 0, 0.25) 100%);
+  background: linear-gradient(transparent 0%, var(--scrim-cover-title) 100%);
   border-radius: 0 0 var(--radius-md) var(--radius-md);
 }
 .cover-fallback {
@@ -460,8 +460,8 @@
   max-width: 80%;
   padding: 11px 20px;
   border-radius: var(--radius-md);
-  background: rgba(20, 22, 28, 0.92);
-  color: #fff;
+  background: var(--scrim-toast);
+  color: var(--text-on-primary);
   font-size: var(--fs-caption);
   text-align: center;
 }
@@ -489,8 +489,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-knob);
   transition: transform var(--duration-base) var(--ease-standard);
 }
 .switch-on .switch-knob {
@@ -683,7 +683,7 @@
 }
 .btn-primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
 }
 .btn-primary:hover {
   background: var(--color-primary-hover);
@@ -833,7 +833,7 @@
   border-radius: 14px;
   flex: none;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -970,7 +970,7 @@
 .chip-active,
 .chip-active:hover {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
   border-color: var(--color-primary);
 }
 
@@ -1175,7 +1175,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--divider);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1197,17 +1197,17 @@
   font-weight: var(--fw-medium);
 }
 .sw-light {
-  background: #ffffff;
+  background: var(--sw-light);
 }
 .sw-frost {
-  background: #f4f5f7;
+  background: var(--sw-frost);
 }
 .sw-sepia {
-  background: #f7f1e3;
+  background: var(--sw-sepia);
 }
 .sw-dark {
-  background: #0e0e10;
-  color: #fff;
+  background: var(--sw-dark);
+  color: var(--text-on-primary);
 }
 
 /* ===== 顶栏主题浮层（对齐原型 .theme-popover） ===== */
@@ -1245,7 +1245,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--divider);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1314,7 +1314,7 @@
 }
 .detail-time {
   font-size: 11.5px;
-  color: var(--text-quaternary, #bbb);
+  color: var(--text-quaternary);
   white-space: nowrap;
 }
 
@@ -1733,7 +1733,7 @@
   right: 0;
   bottom: 0;
   z-index: 30;
-  background: linear-gradient(rgba(0, 0, 0, 0), var(--bg-elevated));
+  background: linear-gradient(transparent, var(--bg-elevated));
   padding: var(--space-md) var(--space-lg)
     calc(var(--space-lg) + env(safe-area-inset-bottom, 0));
   animation: panel-slide-up var(--duration-slow) var(--ease-out);
@@ -1782,7 +1782,7 @@
   border-radius: 999px;
   border: none;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2200,7 +2200,7 @@
 }
 .channel-card.primary .channel-ic {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
 }
 .channel-title {
   font-size: var(--fs-subtitle);
@@ -2350,7 +2350,7 @@
 .check.on {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
 }
 .check:active {
   transform: scale(0.92);
@@ -2464,7 +2464,7 @@
   cursor: pointer;
   border: 1px solid transparent;
   background: var(--color-primary);
-  color: #fff;
+  color: var(--text-on-primary);
   flex: none;
 }
 .btn-sm:active {

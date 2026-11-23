@@ -32,6 +32,25 @@
   --text-secondary: #666666;
   --text-tertiary: #737373;
   --text-placeholder: #CCCCCC;
+  /* 主色/深色底上的恒定白字（按钮、徽标、开关滑块、选中态，四主题不随背景反转） */
+  --text-on-primary: #FFFFFF;
+  /* 设置页主题选择器色块：展示各主题自身的背景色（固定值，不随当前主题变化） */
+  --sw-light: #FFFFFF;
+  --sw-frost: #F4F5F7;
+  --sw-sepia: #F7F1E3;
+  --sw-dark: #0E0E10;
+  /* 覆盖层 / 渐变 / 阴影用语义 token（替代散落 rgba） */
+  --scrim-toast: rgba(20, 22, 28, 0.92);
+  --scrim-cover-title: rgba(0, 0, 0, 0.25);
+  --text-shadow-overlay: rgba(0, 0, 0, 0.4);
+  --shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-drawer: -14px 0 28px rgba(0, 0, 0, 0.12);
+  --shadow-chip-primary: 0 2px 8px rgba(64, 128, 255, 0.25);
+  --glint-light: rgba(255, 255, 255, 0.07);
+  --glint-transparent: rgba(255, 255, 255, 0);
+  --text-quaternary: #BBBBBB;
+  --color-primary-light: #80B0FF;
+  --dim-overlay: #000000;
 
   /* —— 排版 —— */
   --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC",

@@ -1,4 +1,4 @@
-@import './theme.css';
+﻿@import './theme.css';
 @import './components.css';
 
 /* ===== 基础重置 ===== */
@@ -213,7 +213,7 @@ ol {
 ::selection {
   background: var(--color-primary);
   /* intentional：主色上的白字，四主题恒定 */
-  color: #fff;
+  color: var(--text-on-primary);
 }
 
 /* ===== 键盘焦点可见（WCAG 2.4.7，此前全站 0 处 :focus-visible） ===== */

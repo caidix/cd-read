@@ -66,6 +66,15 @@
 | `--heat-0..4` | 热力等级（主题各自重声明） | `color-mix(...)` / `var(--color-*)` |
 | `--reader-bg` / `--reader-text` / `--reader-text-weak` | 阅读页背景/正文/弱文字（阅读主题覆盖） | `#FFFFFF` / `#1A1A1A` / `#666666` |
 | `--reader-fs` / `--reader-lh` | 阅读正文字号/行高 | `18px` / `1.9` |
+| `--text-on-primary` | 主色/深色底上的恒定白字（按钮/徽标/开关/选中态，四主题不变） | `#FFFFFF` |
+| `--sw-light/frost/sepia/dark` | 设置页主题选择器色块（展示各主题背景色，不随当前主题变化） | `#FFFFFF`/`#F4F5F7`/`#F7F1E3`/`#0E0E10` |
+| `--scrim-toast` / `--scrim-cover-title` | Toast 蒙层 / 封面标题渐变遮罩 | `rgba(20,22,28,.92)` / `rgba(0,0,0,.25)` |
+| `--text-shadow-overlay` | 封面标题文字阴影 | `rgba(0,0,0,.4)` |
+| `--shadow-knob` / `--shadow-drawer` / `--shadow-chip-primary` | 开关滑块 / 抽屉 / 主色选中 chip 阴影 | rgba 阴影值 |
+| `--glint-light` / `--glint-transparent` | 高光渐变起止色 | `rgba(255,255,255,.07)` / 透明 |
+| `--text-quaternary` | 四级弱化文字（时间/空态提示） | `#BBBBBB` |
+| `--color-primary-light` | 主色浅（未选中 Tab 描边） | `#80B0FF` |
+| `--dim-overlay` | 亮度调节黑色遮罩 | `#000000` |
 
 ## 工具类映射覆盖度
 
@@ -122,8 +131,8 @@
 ## 已知例外
 
 - **`src/styles/theme.css` 整文件**：token 定义真源，四主题块内的裸色值是变量定义，不是违规。已在 `sop.config.json` 的 `colorAllowPatterns` 登记豁免。
-- **`src/styles/components.css` / `reader.css` / `global.css` 中 `var(--x, <fallback>)` 的 fallback 色值**：旧代码为兼容不支持 CSS 变量的 WebView 保留了兜底色；这是历史过渡写法，**应逐步清理**（fallback 与主题令牌漂移时会出现主题切换不一致），清理前不作为「新增违规」处理，但**禁止新增**此类写法。
 - **阅读页 `--reader-*` 独立色值块**：阅读主题设计上独立于全局主题（用户可分别设置），其主题块内的色值等价于 token 定义，已随 `theme.css` 一并豁免。
+- **（2026-11-23 已清理）**：原本 `components.css`/`reader.css`/`global.css` 有 14 处裸 `#fff`、15 处 rgba、`var(--x, fallback)` 兜底色，已全部提升为 `--text-on-primary`/`--sw-*`/`--scrim-*`/`--shadow-*` 等 token，并从 `sop.config.json` 的 `colorAllowPatterns` 移除样式文件豁免——**样式层硬编码色值门禁现已生效**，勿再新增裸色值。
 
 每条例外都有明确原因；没有原因的例外会被后续当成漏洞删掉。
 
