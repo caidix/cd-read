@@ -4,16 +4,10 @@ import { useSelection } from '@/hooks/useSelection'
 import { useAutoReadSleep } from '@/hooks/useAutoReadSleep'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
-  IconChevronLeft,
-  IconChevronRight,
-  IconList,
   IconSun,
   IconCloud,
   IconBook,
   IconMoon,
-  IconVolume,
-  IconPlayerPlay,
-  IconPlayerPause,
 } from '@tabler/icons-react'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
@@ -37,6 +31,7 @@ import { NoteBubble } from '@/components/reader/NoteBubble'
 import { SearchOverlay, type BookSearchResult } from '@/components/reader/SearchOverlay'
 import { MoreMenu } from '@/components/reader/MoreMenu'
 import { ReaderDrawer } from '@/components/reader/ReaderDrawer'
+import { ReaderBottomBar } from '@/components/reader/ReaderBottomBar'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
 import {
@@ -771,81 +766,20 @@ export function Reader() {
         </div>
       )}
 
-      {/* 底部控件（听书时让位给 TTS 条） */}
-      {!ttsOpen && (
-        <>
-          {/* 收起时常驻微缩进度：沉浸阅读仍可见，不受 Dock 收起影响 */}
-          {!controlsVisible && (
-            <div className="reader-progress-mini">
-              <span className="bar">
-                <i style={{ width: `${lineWidth * 100}%` }} />
-              </span>
-              <span className="pct">{Math.round(lineWidth * 100)}%</span>
-            </div>
-          )}
-        <div className={`reader-bottom ${controlsVisible ? '' : 'reader-hidden'}`}>
-          <div className="reader-progress">
-            <span className="pct">{chapters.length ? `第 ${currentIndex + 1} 章` : '--'}</span>
-            <span className="bar">
-              <i style={{ width: `${lineWidth * 100}%` }} />
-            </span>
-            <span className="pct">{Math.round(lineWidth * 100)}%</span>
-          </div>
-          <div className="reader-dock">
-            <button
-              className="dock-btn tap"
-              aria-label="目录"
-              onClick={() => {
-                stopAutoRead()
-                setDrawerTab('toc')
-                setDrawerOpen(true)
-              }}
-            >
-              <IconList size={20} stroke={1.5} />
-              <span>目录</span>
-            </button>
-            <button
-              className="dock-btn tap"
-              aria-label="上一章"
-              disabled={currentIndex === 0}
-              onClick={() => {
-                stopAutoRead()
-                loadChapter(currentIndex - 1)
-              }}
-            >
-              <IconChevronLeft size={20} stroke={1.5} />
-              <span>上一章</span>
-            </button>
-            <button
-              className="dock-btn tap"
-              onClick={toggleAutoRead}
-              aria-label="自动阅读"
-              style={autoRead ? { color: 'var(--color-primary)', background: 'var(--color-primary-soft)' } : undefined}
-            >
-              {autoRead ? <IconPlayerPause size={20} stroke={1.5} /> : <IconPlayerPlay size={20} stroke={1.5} />}
-              <span>{autoRead ? '暂停' : '自动'}</span>
-            </button>
-            <button className="dock-btn tap" onClick={startTts} aria-label="听书">
-              <IconVolume size={20} stroke={1.5} />
-              <span>听书</span>
-            </button>
-            <button
-              className="dock-btn tap"
-              aria-label="下一章"
-              disabled={isLast}
-              onClick={() => {
-                stopAutoRead()
-                loadChapter(currentIndex + 1)
-              }}
-            >
-              <IconChevronRight size={20} stroke={1.5} />
-              <span>下一章</span>
-            </button>
-          </div>
-        </div>
-        </>
-      )}
-
+      <ReaderBottomBar
+        ttsOpen={ttsOpen}
+        controlsVisible={controlsVisible}
+        lineWidth={lineWidth}
+        chapterLabel={chapters.length ? `第 ${currentIndex + 1} 章` : '--'}
+        isFirst={currentIndex === 0}
+        isLast={isLast}
+        autoRead={autoRead}
+        onOpenToc={() => { stopAutoRead(); setDrawerTab('toc'); setDrawerOpen(true) }}
+        onPrev={() => { stopAutoRead(); loadChapter(currentIndex - 1) }}
+        onNext={() => { stopAutoRead(); loadChapter(currentIndex + 1) }}
+        onToggleAutoRead={toggleAutoRead}
+        onStartTts={startTts}
+      />
       {/* TTS 听书控制条 */}
       {ttsOpen && (
         <TtsBar
