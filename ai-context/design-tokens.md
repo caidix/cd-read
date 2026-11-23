@@ -74,7 +74,7 @@
 | `--glint-light` / `--glint-transparent` | 高光渐变起止色 | `rgba(255,255,255,.07)` / 透明 |
 | `--text-quaternary` | 四级弱化文字（时间/空态提示） | `#BBBBBB` |
 | `--color-primary-light` | 主色浅（未选中 Tab 描边） | `#80B0FF` |
-| `--dim-overlay` | 亮度调节黑色遮罩 | `#000000` |
+| `--dim-overlay` | 全局亮度调节黑色遮罩（`.app-brightness-overlay`，Shell 顶层 fixed，非仅阅读页） | `#000000` |
 
 ## 工具类映射覆盖度
 
