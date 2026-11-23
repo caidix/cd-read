@@ -432,7 +432,7 @@ export function Reader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentIndex, chapters.length])
 
-  /* 内容渲染后：还原阅读位置 + 计算翻页页数 */
+  /* 内容渲染后：还原阅读位置 + 计算翻页页数（不含 findHi，避免搜索切换重置页码） */
   useLayoutEffect(() => {
     if (loading || !content) return
     if (mode === 'scroll' && scrollRef.current) {
@@ -464,23 +464,25 @@ export function Reader() {
       }
       prevIndexRef.current = currentIndex
     }
-
-    // 搜索命中：滚动 / 翻页定位到关键词所在段落并高亮
-    if (findHi && findHi.chapterIndex === currentIndex) {
-      const cont = mode === 'scroll' ? scrollRef.current : pageInnerRef.current
-      const node = cont?.querySelector(`[data-pidx="${findHi.paraIndex}"]`) as HTMLElement | null
-      if (node && mode === 'scroll' && scrollRef.current) {
-        const top = node.offsetTop - scrollRef.current.clientHeight / 3
-        scrollRef.current.scrollTop = Math.max(0, top)
-      } else if (node && mode === 'page' && pageInnerRef.current) {
-        const totalPages = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / window.innerWidth))
-        const page = clamp(Math.round(node.offsetLeft / window.innerWidth), 0, totalPages - 1)
-        setPageIndex(page)
-      }
-    }
-    // findHi 必须入依赖：同一章内切换搜索结果时 content 不变，缺它则不重新定位
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content, mode, loading, findHi])
+  }, [content, mode, loading])
+
+  /* 搜索命中定位（独立 effect：findHi 变化不触发上面的页码重置） */
+  useLayoutEffect(() => {
+    if (loading || !content || !findHi || findHi.chapterIndex !== currentIndex) return
+    const cont = mode === 'scroll' ? scrollRef.current : pageInnerRef.current
+    const node = cont?.querySelector(`[data-pidx="${findHi.paraIndex}"]`) as HTMLElement | null
+    if (!node) return
+    if (mode === 'scroll' && scrollRef.current) {
+      const top = node.offsetTop - scrollRef.current.clientHeight / 3
+      scrollRef.current.scrollTop = Math.max(0, top)
+    } else if (mode === 'page' && pageInnerRef.current) {
+      const totalPages = Math.max(1, Math.round(pageInnerRef.current.scrollWidth / window.innerWidth))
+      const page = clamp(Math.round(node.offsetLeft / window.innerWidth), 0, totalPages - 1)
+      setPageIndex(page)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [findHi, content, mode, currentIndex, loading])
 
   /* 窗口尺寸变化重算翻页 */
   useEffect(() => {

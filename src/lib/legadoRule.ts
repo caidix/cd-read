@@ -55,8 +55,10 @@ function runJs(code: string, ctx: RuleCtx): string {
     warn('[legado] @js 规则需浏览器/WebView 运行时，当前环境无法执行')
     return ''
   }
-  const src = { bookSourceUrl: ctx.baseUrl }
-  // json 用无原型包装，避免规则代码经 JSON.constructor.constructor 逃逸到全局
+  // src/json 都用无原型包装，避免规则代码经 *.constructor.constructor 逃逸到全局
+  const src = Object.assign(Object.create(null) as Record<string, unknown>, {
+    bookSourceUrl: ctx.baseUrl,
+  })
   const json = Object.assign(Object.create(null) as Record<string, unknown>, {
     parse: (s: string) => JSON.parse(s),
     stringify: (v: unknown) => JSON.stringify(v),
