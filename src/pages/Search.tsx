@@ -29,6 +29,8 @@ export function Search() {
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
   const [error, setError] = useState(false)
+  /** 请求序号：仅最新一次搜索的结果允许写入，避免慢响应后到覆盖新结果 */
+  const searchSeqRef = useRef(0)
 
   const runSearch = useRef(
     debounce(async (kw: string) => {
@@ -38,22 +40,30 @@ export function Search() {
         setSearched(false)
         return
       }
+      const seq = ++searchSeqRef.current
       setLoading(true)
       setError(false)
       try {
         const list = await searchBooks(kw.trim(), sources)
+        if (seq !== searchSeqRef.current) return
         setResults(list)
         setSearched(true)
       } catch {
+        if (seq !== searchSeqRef.current) return
         setError(true)
       } finally {
-        setLoading(false)
+        if (seq === searchSeqRef.current) setLoading(false)
       }
     }, 450),
   ).current
 
   useEffect(() => {
     runSearch(keyword)
+    return () => {
+      // 卸载或关键词变化走 debounce 取消，在途请求靠 seq 校验失效
+      runSearch.cancel()
+      searchSeqRef.current++
+    }
   }, [keyword, runSearch])
 
   const openBook = (item: BookSearchItem) => {
