@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef, useLayoutEffect, useCallback, useMemo } from 'react'
+import { useTts } from '@/hooks/useTts'
 import { useParams, useNavigate, useLocation } from 'react-router-dom'
 import {
   IconChevronLeft,
@@ -103,6 +104,19 @@ export function Reader() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
 
+  // TTS 听书（逻辑封装在 useTts）
+  const {
+    ttsOpen,
+    ttsPlaying,
+    ttsSentences,
+    ttsIdx,
+    startTts,
+    speakText,
+    toggleTts,
+    changeRate,
+    closeTts,
+  } = useTts({ content, loading, ttsRate, update })
+
   const [uiVisible, setUiVisible] = useState(true)
   const [moreOpen, setMoreOpen] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -116,18 +130,6 @@ export function Reader() {
   const [sourceSheetOpen, setSourceSheetOpen] = useState(false)
   const [caching, setCaching] = useState(false)
   const [cacheDone, setCacheDone] = useState(0)
-
-  // TTS 听书
-  const [ttsOpen, setTtsOpen] = useState(false)
-  const [ttsPlaying, setTtsPlaying] = useState(false)
-  const [ttsSentences, setTtsSentences] = useState<string[]>([])
-  const [ttsIdx, setTtsIdx] = useState(0)
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
-  const ttsSentencesRef = useRef<string[]>([])
-  const ttsRateRef = useRef(1)
-  useEffect(() => {
-    ttsRateRef.current = ttsRate
-  }, [ttsRate])
 
   // 选择工具条 / 批注气泡
   const [sel, setSel] = useState<{ text: string; x: number; y: number } | null>(null)
@@ -180,8 +182,6 @@ export function Reader() {
   chaptersRef.current = chapters
   const loadingRef = useRef(loading)
   loadingRef.current = loading
-  const voicesRef = useRef(voices)
-  voicesRef.current = voices
   const autoReadSecondsRef = useRef(autoReadSeconds)
   autoReadSecondsRef.current = autoReadSeconds
 
@@ -441,94 +441,6 @@ export function Reader() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // ===== TTS =====
-  const speakSentence = useCallback((i: number) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-    const synth = window.speechSynthesis
-    synth.cancel()
-    const sent = ttsSentencesRef.current[i]
-    if (!sent) {
-      setTtsPlaying(false)
-      return
-    }
-    const u = new SpeechSynthesisUtterance(sent)
-    u.lang = 'zh-CN'
-    u.rate = ttsRateRef.current
-    const vuri = useReaderStore.getState().ttsVoice
-    if (vuri) {
-      const v = voicesRef.current.find((x) => x.voiceURI === vuri)
-      if (v) u.voice = v
-    }
-    u.onend = () => {
-      if (i + 1 < ttsSentencesRef.current.length) {
-        setTtsIdx(i + 1)
-        speakSentence(i + 1)
-      } else {
-        setTtsPlaying(false)
-      }
-    }
-    synth.speak(u)
-  }, [])
-
-  const startTts = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      toast('当前环境不支持听书')
-      return
-    }
-    const text = paragraphs.join('\n')
-    const sents = splitSentences(text)
-    if (sents.length === 0) return
-    ttsSentencesRef.current = sents
-    setTtsSentences(sents)
-    setTtsIdx(0)
-    setTtsOpen(true)
-    // 朗读启动统一交给下方 [content, ttsOpen, loading] effect，避免双启动
-  }
-
-  const toggleTts = () => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-    const synth = window.speechSynthesis
-    if (ttsPlaying) {
-      synth.pause()
-      setTtsPlaying(false)
-    } else {
-      if (synth.paused) {
-        synth.resume()
-        setTtsPlaying(true)
-      } else {
-        speakSentence(ttsIdx)
-        setTtsPlaying(true)
-      }
-    }
-  }
-
-  const changeRate = () => {
-    const next = TTS_RATES[(TTS_RATES.indexOf(ttsRate) + 1) % TTS_RATES.length]
-    update({ ttsRate: next })
-    if (ttsPlaying) speakSentence(ttsIdx)
-  }
-
-  const closeTts = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-    }
-    setTtsOpen(false)
-    setTtsPlaying(false)
-  }
-
-  /* 章节内容变化时，若正在听书则续读到新章节 */
-  useEffect(() => {
-    if (ttsOpen && !loading && content) {
-      const sents = splitSentences(paragraphs.join('\n'))
-      ttsSentencesRef.current = sents
-      setTtsSentences(sents)
-      setTtsIdx(0)
-      setTtsPlaying(true)
-      speakSentence(0)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [content, ttsOpen, loading])
-
   // ===== 自动阅读 =====
   const stopAutoRead = useCallback(() => {
     if (autoReadRaf.current != null) {
@@ -653,18 +565,6 @@ export function Reader() {
     }
   }
 
-  /* 枚举可用语音（用于听书音色选择） */
-  useEffect(() => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
-    const synth = window.speechSynthesis
-    const load = () => setVoices(synth.getVoices())
-    load()
-    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', load)
-    return () => {
-      if (typeof synth.removeEventListener === 'function') synth.removeEventListener('voiceschanged', load)
-    }
-  }, [])
-
   /* 卸载时清理自动阅读 / 睡眠定时计时器 */
   useEffect(() => {
     return () => {
@@ -783,17 +683,7 @@ export function Reader() {
   }
 
   const speakSelection = (text: string) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      toast('当前环境不支持听书')
-      return
-    }
-    const sents = splitSentences(text)
-    ttsSentencesRef.current = sents
-    setTtsSentences(sents)
-    setTtsIdx(0)
-    setTtsOpen(true)
-    setTtsPlaying(true)
-    speakSentence(0)
+    speakText(text)
     clearSel()
   }
 
