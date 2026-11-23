@@ -23,10 +23,28 @@
         } catch (e) {}
       })();
     </script>
+    <!-- 首屏亮度防闪：同步读取亮度并设遮罩，React 挂载后由全局 overlay 接管 -->
+    <style>
+      #boot-dim { position: fixed; inset: 0; background: #000; pointer-events: none; z-index: 9999; }
+    </style>
     <title>纯净阅读</title>
   </head>
   <body>
+    <div id="boot-dim"></div>
     <div id="root"></div>
+    <script>
+      (function () {
+        try {
+          var b = parseFloat(localStorage.getItem('cdread-brightness'));
+          var el = document.getElementById('boot-dim');
+          if (el && isFinite(b) && b < 1) el.style.opacity = String(1 - b);
+          else if (el) el.style.display = 'none';
+        } catch (e) {
+          var el2 = document.getElementById('boot-dim');
+          if (el2) el2.style.display = 'none';
+        }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -200,15 +200,6 @@
   break-inside: avoid;
 }
 /* 亮度遮罩 */
-.reader-dim {
-  position: absolute;
-  inset: 0;
-  background: var(--dim-overlay);
-  pointer-events: none;
-  z-index: 30;
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-
 /* 底部进度条（对齐原型 .reader-progress .bar） */
 .reader-progress {
   display: flex;

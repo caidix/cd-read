@@ -66,7 +66,6 @@ export function Reader() {
     lineHeight,
     fontFamily,
     padding,
-    brightness,
     pageAnim,
     ttsRate,
     autoReadSeconds,
@@ -716,9 +715,6 @@ export function Reader() {
       onPointerDown={onReaderPointerDown}
       onPointerUp={(e) => onReaderPointerUp(e, uiVisible, setUiVisible)}
     >
-      {/* 亮度遮罩 */}
-      {brightness < 1 && <div className="reader-dim" style={{ opacity: 1 - brightness }} />}
-
       {/* 睡眠定时胶囊（常驻可见） */}
       {sleepLeft != null && <SleepPill seconds={sleepLeft} onStop={stopSleep} />}
 

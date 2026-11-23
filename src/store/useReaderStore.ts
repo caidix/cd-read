@@ -25,8 +25,25 @@ export const useReaderStore = create<ReaderState>()(
   persist(
     (set) => ({
       ...DEFAULT_SETTINGS,
-      update: (patch) => set(patch),
-      reset: () => set(DEFAULT_SETTINGS),
+      update: (patch) => {
+        // 亮度镜像写 localStorage，供 index.html 首屏脚本同步设置遮罩（防夜间首帧全亮）
+        if (patch.brightness !== undefined) {
+          try {
+            localStorage.setItem('cdread-brightness', String(patch.brightness))
+          } catch {
+            /* 忽略隐私模式下的写入异常 */
+          }
+        }
+        set(patch)
+      },
+      reset: () => {
+        try {
+          localStorage.setItem('cdread-brightness', String(DEFAULT_SETTINGS.brightness))
+        } catch {
+          /* 忽略 */
+        }
+        set(DEFAULT_SETTINGS)
+      },
     }),
     {
       name: 'reader-store',

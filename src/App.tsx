@@ -9,6 +9,7 @@ import {
 import { BottomTab } from '@/components/BottomTab'
 import { ToastHost } from '@/components/Toast'
 import { useSettingStore } from '@/store/useSettingStore'
+import { useReaderStore } from '@/store/useReaderStore'
 import { useSourceStore } from '@/store/useSourceStore'
 import { Bookshelf } from '@/pages/Bookshelf'
 import { Search } from '@/pages/Search'
@@ -33,10 +34,16 @@ import { Marks } from '@/pages/Marks'
 function Shell() {
   const location = useLocation()
   const theme = useSettingStore((s) => s.theme)
+  const brightness = useReaderStore((s) => s.brightness)
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
+
+  // React 接管后移除首屏防闪遮罩，改由下方全局 overlay 维持亮度
+  useEffect(() => {
+    document.getElementById('boot-dim')?.remove()
+  }, [])
 
   // 启动后自动刷新书源订阅（仅在有订阅时触发；原生端走 CapacitorHttp 绕过 CORS）
   useEffect(() => {
@@ -56,6 +63,10 @@ function Shell() {
       </main>
       {!hideTab && <BottomTab />}
       <ToastHost />
+      {/* 全局亮度遮罩：覆盖整个 APP，设置页调节时实时生效；不拦截点击，低于弹窗/Toast */}
+      {brightness < 1 && (
+        <div className="app-brightness-overlay" style={{ opacity: 1 - brightness }} />
+      )}
     </div>
   )
 }

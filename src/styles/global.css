@@ -34,6 +34,15 @@ body {
   overflow: hidden;
 }
 
+/* 全局亮度遮罩：fixed 覆盖视口，不拦截操作；低于弹窗(40+)与 Toast(1000) */
+.app-brightness-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--dim-overlay);
+  z-index: 30;
+  pointer-events: none;
+}
+
 a {
   color: inherit;
   text-decoration: none;
