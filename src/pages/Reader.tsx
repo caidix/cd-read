@@ -8,16 +8,9 @@ import {
   IconCloud,
   IconBook,
   IconMoon,
-  IconBookmark,
-  IconNote,
   IconVolume,
   IconPlayerPlay,
   IconPlayerPause,
-  IconSearch,
-  IconX,
-  IconTrash,
-  IconDownload,
-  IconExchange,
 } from '@tabler/icons-react'
 import '@/styles/reader.css'
 import { useReaderStore, READER_FONT_CSS } from '@/store/useReaderStore'
@@ -38,6 +31,9 @@ import { ReaderTopBar } from '@/components/reader/ReaderTopBar'
 import { TtsBar } from '@/components/reader/TtsBar'
 import { SelectionToolbar } from '@/components/reader/SelectionToolbar'
 import { NoteBubble } from '@/components/reader/NoteBubble'
+import { SearchOverlay, type BookSearchResult } from '@/components/reader/SearchOverlay'
+import { MoreMenu } from '@/components/reader/MoreMenu'
+import { ReaderDrawer } from '@/components/reader/ReaderDrawer'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
 import {
@@ -146,16 +142,7 @@ export function Reader() {
 
   // 全书搜索
   const [searchKey, setSearchKey] = useState('')
-  const [searchResults, setSearchResults] = useState<
-    {
-      chapterIndex: number
-      title: string
-      paraIndex: number
-      localStart: number
-      localEnd: number
-      snippet: { before: string; match: string; after: string }
-    }[]
-  >([])
+  const [searchResults, setSearchResults] = useState<BookSearchResult[]>([])
   const [searchTotal, setSearchTotal] = useState(0)
   /** 搜索结果游标：当前定位到第几处（-1 表示尚未定位） */
   const [searchCursor, setSearchCursor] = useState(-1)
@@ -1227,300 +1214,49 @@ export function Reader() {
         />
       )}
 
-      {/* 全书搜索浮层 */}
       {searchOpen && (
-        <div className="book-search">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '14px 16px', borderBottom: '1px solid var(--divider)' }}>
-            <div className="search-box" style={{ flex: 1 }}>
-              <IconSearch size={18} stroke={1.5} />
-              <input
-                autoFocus
-                value={searchKey}
-                placeholder="搜索本书内容"
-                onChange={(e) => runBookSearch(e.target.value)}
-              />
-            </div>
-            <button className="icon-btn tap" aria-label="关闭" onClick={closeSearch}>
-              <IconX size={22} stroke={1.5} />
-            </button>
-          </div>
-          {!isLocal && (
-            <div className="li-sub" style={{ padding: '4px 16px 8px' }}>
-              仅检索已缓存章节（在线书源建议先阅读相关章节）
-            </div>
-          )}
-          {searchResults.length > 0 && (
-            <div className="bs-nav">
-              <button
-                className="bs-nav-btn tap"
-                aria-label="上一处"
-                onClick={() =>
-                  gotoSearch(searchCursor <= 0 ? searchResults.length - 1 : searchCursor - 1)
-                }
-              >
-                <IconChevronLeft size={18} stroke={1.5} />
-              </button>
-              <span className="bs-nav-info">
-                第 {(searchCursor < 0 ? 0 : searchCursor) + 1} / {searchResults.length} 处
-              </span>
-              <button
-                className="bs-nav-btn tap"
-                aria-label="下一处"
-                onClick={() =>
-                  gotoSearch(searchCursor < 0 ? 0 : (searchCursor + 1) % searchResults.length)
-                }
-              >
-                <IconChevronRight size={18} stroke={1.5} />
-              </button>
-            </div>
-          )}
-          <div className="bs-list">
-            {searchKey && (
-              <div className="bs-count">
-                {searchResults.length === 0
-                  ? '没有匹配内容'
-                  : searchTotal > searchResults.length
-                    ? `共 ${searchTotal} 处，显示前 ${searchResults.length} 处`
-                    : `共 ${searchTotal} 处匹配`}
-              </div>
-            )}
-            {searchResults.length === 0 ? (
-              <StateView
-                type="empty"
-                compact
-                text={searchKey ? '没有匹配内容' : '输入关键词检索全书'}
-              />
-            ) : (
-              searchResults.map((r, i) => (
-                <button key={i} className="list-item card bs-item tap" onClick={() => gotoSearch(i)}>
-                  <span className="li-main">
-                    <span className="li-title">{r.title}</span>
-                    <span className="li-sub">
-                      {r.snippet.before}
-                      <mark className="hl-find">{r.snippet.match}</mark>
-                      {r.snippet.after}
-                    </span>
-                  </span>
-                  <IconChevronRight size={18} stroke={1.5} className="li-icon" />
-                </button>
-              ))
-            )}
-          </div>
-        </div>
+        <SearchOverlay
+          searchKey={searchKey}
+          results={searchResults}
+          total={searchTotal}
+          cursor={searchCursor}
+          isLocal={isLocal}
+          onSearch={runBookSearch}
+          onClose={closeSearch}
+          onGoto={gotoSearch}
+        />
       )}
-
-      {/* 更多菜单：把不常用的顶栏操作收进来，避免书名被挤压 */}
-      {moreOpen && (
-        <>
-          <div className="sheet-mask open" onClick={() => setMoreOpen(false)} />
-          <div className="sheet open">
-            <div className="sheet-grip" />
-            <div className="sheet-title">更多</div>
-            <div className="menu-list">
-              <button
-                className="list-item card tap"
-                onClick={() => { toggleBookmark(); setMoreOpen(false) }}
-              >
-                <span className="li-icon">
-                  <IconBookmark size={20} stroke={1.5} style={hasBookmark ? { color: 'var(--color-primary)' } : undefined} />
-                </span>
-                <span className="li-main">
-                  <span className="li-title">{hasBookmark ? '移除书签' : '添加书签'}</span>
-                  <span className="li-sub">标记或取消当前章节位置</span>
-                </span>
-              </button>
-              <button
-                className="list-item card tap"
-                onClick={() => { setDrawerTab('toc'); setDrawerOpen(true); setMoreOpen(false) }}
-              >
-                <span className="li-icon">
-                  <IconList size={20} stroke={1.5} />
-                </span>
-                <span className="li-main">
-                  <span className="li-title">目录</span>
-                  <span className="li-sub">查看全书章节</span>
-                </span>
-              </button>
-              {!isLocal && (
-                <>
-                  <button
-                    className="list-item card tap"
-                    disabled={caching}
-                    onClick={() => { handleCacheAll(); setMoreOpen(false) }}
-                  >
-                    <span className="li-icon">
-                      <IconDownload size={20} stroke={1.5} style={caching ? { opacity: 0.5 } : undefined} />
-                    </span>
-                    <span className="li-main">
-                      <span className="li-title">缓存全书</span>
-                      <span className="li-sub">{caching ? `正在缓存…${cacheDone}/${chapters.length}` : '下载后续章节到本地'}</span>
-                    </span>
-                  </button>
-                  <button
-                    className="list-item card tap"
-                    onClick={() => { setSourceSheetOpen(true); setMoreOpen(false) }}
-                  >
-                    <span className="li-icon">
-                      <IconExchange size={20} stroke={1.5} />
-                    </span>
-                    <span className="li-main">
-                      <span className="li-title">换源</span>
-                      <span className="li-sub">切换到其他书源</span>
-                    </span>
-                  </button>
-                </>
-              )}
-              <div
-                className="setting-row"
-                style={{ flexWrap: 'wrap', borderBottom: 'none', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--divider)' }}
-              >
-                <span className="sr-label">睡眠定时</span>
-                <div className="sr-ctrl" style={{ flexBasis: '100%', marginTop: 8 }}>
-                  <div className="seg">
-                    <button
-                      className={`seg-item tap ${sleepPreset === null ? 'seg-item-active' : ''}`}
-                      onClick={() => applySleep(null)}
-                    >
-                      关闭
-                    </button>
-                    {[15, 30, 45, 60].map((m) => (
-                      <button
-                        key={m}
-                        className={`seg-item tap ${sleepPreset === m ? 'seg-item-active' : ''}`}
-                        onClick={() => applySleep(m)}
-                      >
-                        {m}分
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* 目录 / 书签 / 笔记 抽屉 */}
-      <div className={`drawer-mask ${drawerOpen ? 'open' : ''}`} onClick={() => setDrawerOpen(false)} />
-      <div className={`drawer ${drawerOpen ? 'open' : ''}`}>
-        <div className="drawer-head">
-          <div className="seg" style={{ flex: 1 }}>
-            <button className={`seg-item tap ${drawerTab === 'toc' ? 'seg-item-active' : ''}`} onClick={() => setDrawerTab('toc')}>
-              目录
-            </button>
-            <button className={`seg-item tap ${drawerTab === 'bookmark' ? 'seg-item-active' : ''}`} onClick={() => setDrawerTab('bookmark')}>
-              书签
-            </button>
-            <button className={`seg-item tap ${drawerTab === 'note' ? 'seg-item-active' : ''}`} onClick={() => setDrawerTab('note')}>
-              笔记
-            </button>
-          </div>
-          <button className="icon-btn tap" aria-label="关闭" onClick={() => setDrawerOpen(false)}>
-            <IconX size={20} stroke={1.5} />
-          </button>
-        </div>
-
-        {drawerTab === 'toc' && (
-          <div className="toc-progress">
-            <span className="pct">已读 {currentIndex + 1}</span>
-            <div className="progress" style={{ flex: 1 }}>
-              <div className="progress-fill" style={{ width: `${chapters.length ? ((currentIndex + 1) / chapters.length) * 100 : 0}%` }} />
-            </div>
-            <span className="pct">共 {chapters.length}</span>
-          </div>
-        )}
-
-        {drawerTab === 'toc' && (
-          <CatalogList
-            chapters={chapters}
-            activeIndex={currentIndex}
-            lastReadIndex={initialIndex}
-            height={460}
-            onSelect={(i) => {
-              loadChapter(i)
-              setDrawerOpen(false)
-            }}
-          />
-        )}
-
-        {drawerTab === 'bookmark' && (
-          <div className="bm-list">
-            <button
-              className="list-item card tap"
-              style={{ marginTop: 8 }}
-              onClick={() => { toggleBookmark(); }}
-            >
-              <span className="li-icon">
-                <IconBookmark size={20} stroke={1.5} />
-              </span>
-              <span className="li-main">
-                <span className="li-title">在「{chapter?.title}」添加书签</span>
-                <span className="li-sub">{hasBookmark ? '当前章已有书签，点击移除' : '标记当前阅读位置'}</span>
-              </span>
-            </button>
-            {bookmarks.length === 0 ? (
-              <StateView type="empty" compact text="还没有书签" />
-            ) : (
-              bookmarks.map((b) => (
-                <div key={b.id} className="list-item card bm-item">
-                  <span className="li-icon">
-                    <IconBookmark size={20} stroke={1.5} />
-                  </span>
-                  <span
-                    className="li-main tap"
-                    onClick={() => jumpToBookmark(b.chapterIndex)}
-                  >
-                    <span className="li-title">{b.chapterTitle || `第 ${b.chapterIndex + 1} 章`}</span>
-                    <span className="li-sub">{b.excerpt || `第 ${b.chapterIndex + 1} 章`}</span>
-                  </span>
-                  <button
-                    className="li-icon bm-del tap"
-                    aria-label="删除"
-                    onClick={() => useBookmarkStore.getState().remove(b.id)}
-                  >
-                    <IconTrash size={18} stroke={1.5} />
-                  </button>
-                </div>
-              ))
-            )}
-          </div>
-        )}
-
-        {drawerTab === 'note' && (
-          <div className="bm-list">
-            {bookAnnotations.length === 0 ? (
-              <StateView type="empty" compact text="还没有批注与划线" />
-            ) : (
-              bookAnnotations
-                .slice()
-                .reverse()
-                .map((a) => (
-                  <div key={a.id} className="list-item card bm-item">
-                    <span className="li-icon">
-                      <IconNote size={20} stroke={1.5} style={{ color: a.type === 'mint' ? 'var(--color-mint)' : 'var(--color-primary)' }} />
-                    </span>
-                    <span
-                      className="li-main tap"
-                      onClick={() => { setDrawerOpen(false); loadChapter(a.chapterIndex) }}
-                    >
-                      <span className="li-title">{a.text}</span>
-                      <span className="li-sub">{a.note ? `批注：${a.note}` : `第 ${a.chapterIndex + 1} 章划线`}</span>
-                    </span>
-                    <button
-                      className="li-icon bm-del tap"
-                      aria-label="删除"
-                      onClick={() => useAnnotationStore.getState().remove(a.id)}
-                    >
-                      <IconTrash size={18} stroke={1.5} />
-                    </button>
-                  </div>
-                ))
-            )}
-          </div>
-        )}
-      </div>
-
-
+      <MoreMenu
+        open={moreOpen}
+        hasBookmark={hasBookmark}
+        isLocal={isLocal}
+        caching={caching}
+        cacheDone={cacheDone}
+        chapterCount={chapters.length}
+        sleepPreset={sleepPreset}
+        onClose={() => setMoreOpen(false)}
+        onToggleBookmark={toggleBookmark}
+        onOpenDrawer={(tab) => { setDrawerTab(tab); setDrawerOpen(true) }}
+        onCacheAll={handleCacheAll}
+        onOpenSourceSheet={() => setSourceSheetOpen(true)}
+        onApplySleep={applySleep}
+      />
+      <ReaderDrawer
+        open={drawerOpen}
+        tab={drawerTab}
+        onTab={setDrawerTab}
+        onClose={() => setDrawerOpen(false)}
+        chapters={chapters}
+        currentIndex={currentIndex}
+        initialIndex={initialIndex}
+        onSelectChapter={loadChapter}
+        hasBookmark={hasBookmark}
+        onToggleBookmark={toggleBookmark}
+        bookmarks={bookmarks}
+        onJumpBookmark={jumpToBookmark}
+        chapterTitle={chapter?.title}
+        annotations={bookAnnotations}
+      />
       {/* 选择/批注时点击空白关闭 */}
       {sel && <div className="book-search-mask" onClick={clearSel} />}
     </div>
