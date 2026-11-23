@@ -1,4 +1,5 @@
 import { unzipSync, strFromU8 } from 'fflate'
+import { decodeEntities } from '@/lib/utils'
 import type { LocalChapter } from '@/types/book'
 
 /**
@@ -90,18 +91,6 @@ function dirOf(path: string): string {
 function firstGroup(xml: string, re: RegExp): string {
   const m = xml.match(re)
   return (m?.[1] ?? '').replace(/\s+/g, ' ').trim()
-}
-
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&nbsp;/gi, ' ')
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;/gi, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/gi, (_, d) => String.fromCodePoint(parseInt(d, 10)))
 }
 
 function stripTags(s: string): string {

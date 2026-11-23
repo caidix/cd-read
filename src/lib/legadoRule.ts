@@ -1,7 +1,7 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio'
 import type { Element } from 'domhandler'
-import { decodeEntities } from '@/lib/utils'
 import { resolveUrl } from '@/lib/parser'
+import { htmlToReaderText } from '@/lib/richText'
 import { warn } from '@/lib/logger'
 import { runJsRule } from '@/lib/jsRule'
 import type { LegadoSource, PostSearchConfig } from '@/types/legado'
@@ -354,36 +354,7 @@ export function isLegadoPostSearch(searchUrl: string): boolean {
  * 仅当 ruleContent 为 CSS 选择器时使用；@js / @json 规则直接返回文本，不经过此转换。
  */
 export function legadoContentToRichText(containerHtml: string, pageUrl: string): string {
-  let raw = containerHtml
-  raw = raw.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, lvl, inner) => {
-    const level = parseInt(lvl, 10)
-    if (level === 1) return ''
-    const text = inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-    if (!text) return ''
-    return `\n\n${'#'.repeat(level)} ${text}\n\n`
-  })
-  raw = raw.replace(/<img\b([^>]*?)\/?>/gi, (_, attrs: string) => {
-    const pick = (n: string) => {
-      const m =
-        attrs.match(new RegExp(`\\b${n}="([^"]+)"`, 'i')) ||
-        attrs.match(new RegExp(`\\b${n}='([^']+)'`, 'i'))
-      return m?.[1]
-    }
-    const src = pick('src') || pick('data-src') || pick('data-original') || pick('data-lazy-src')
-    if (!src) return ''
-    return `\n\n![[IMG:${resolveUrl(src, pageUrl)}]]\n\n`
-  })
-  raw = raw
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|tr)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-  raw = decodeEntities(raw)
-  raw = raw
-    .split(/\n+/)
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .join('\n\n')
-  return raw.trim()
+  return htmlToReaderText(containerHtml, pageUrl, { mergeBlank: true })
 }
 
 /** 取正文容器的 HTML（ruleContent 为 CSS 选择器时） */

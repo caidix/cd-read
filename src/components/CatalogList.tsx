@@ -66,7 +66,6 @@ export function CatalogList({
 }: CatalogListProps) {
   const [query, setQuery] = useState('')
   const [rangeIndex, setRangeIndex] = useState<number>(0)
-  const [pageSize, setPageSize] = useState(0) // 0 = 显示选中区间的全部章节（不分页）
 
   const rangeTabs = useMemo(() => buildRangeTabs(chapters.length), [chapters.length])
 
@@ -94,11 +93,6 @@ export function CatalogList({
     if (!tab) return chapters
     return chapters.slice(tab.start, tab.end + 1)
   }, [chapters, rangeIndex, rangeTabs, query])
-
-  // 搜索/切换区间时重置内部页码（如果未来加二级分页的话）
-  useEffect(() => {
-    /* 区间变化时可在此做额外清理 */
-  }, [query, rangeIndex])
 
   const totalInRange = rangeChapters.length
   const rowData = { list: rangeChapters, activeIndex, lastReadIndex, onSelect }

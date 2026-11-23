@@ -1,7 +1,7 @@
 import { load, type Cheerio, type CheerioAPI } from 'cheerio'
 import type { Element } from 'domhandler'
 import type { ListRule, FieldRule, ContentRule } from '@/types'
-import { decodeEntities } from './utils'
+import { htmlToReaderText } from './richText'
 
 /**
  * 规则化解析引擎
@@ -78,48 +78,11 @@ export function parseContent(html: string, rule: ContentRule, _pageUrl: string):
   const $content = $(rule.content)
   if ($content.length === 0) return ''
 
-  // 将块级元素与换行转换为换行符，保留段落结构
-  let raw = $content.html() ?? ''
-  // 1) 标题：先转为带层级标记的 # 行，确保阅读页能识别为分级标题（与 epub 一致）。
-  //    h1 多为章节标题（阅读页顶部已以 .rc-title 展示），为避免重复予以丢弃；
-  //    h2–h6 转为 `#`.repeat(level) 标记行，阅读页据此渲染三级视觉层级。
-  raw = raw.replace(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi, (_, lvl, inner) => {
-    const level = parseInt(lvl, 10)
-    if (level === 1) return ''
-    const text = inner.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-    if (!text) return ''
-    return `\n\n${'#'.repeat(level)} ${text}\n\n`
+  // 标题/图片/换行/实体统一走公共转换（与 Legado 引擎共用，避免体验漂移）
+  let raw = htmlToReaderText($content.html() ?? '', _pageUrl, {
+    paragraph: rule.clean?.paragraph ?? '\n\n',
+    mergeBlank: rule.clean?.mergeBlank ?? false,
   })
-  // 1.5) 图片：转为纯文本图片标记（在线书源解析为绝对 URL，支持懒加载 data-src/data-original）
-  raw = raw.replace(/<img\b([^>]*?)\/?>/gi, (_, attrs: string) => {
-    const pick = (n: string) => {
-      const m =
-        attrs.match(new RegExp(`\\b${n}="([^"]+)"`, 'i')) ||
-        attrs.match(new RegExp(`\\b${n}='([^']+)'`, 'i'))
-      return m?.[1]
-    }
-    const src = pick('src') || pick('data-src') || pick('data-original') || pick('data-lazy-src')
-    if (!src) return ''
-    return `\n\n![[IMG:${resolveUrl(src, _pageUrl)}]]\n\n`
-  })
-  // 2) 块级闭合标签 → 换行；<br> → 换行
-  raw = raw
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/(p|div|li|tr)>/gi, '\n')
-    .replace(/<[^>]+>/g, '')
-  raw = decodeEntities(raw)
-
-  const paragraph = rule.clean?.paragraph ?? '\n\n'
-
-  if (rule.clean?.mergeBlank) {
-    raw = raw
-      .split(/\n+/)
-      .map((l) => l.trim())
-      .filter(Boolean)
-      .join(paragraph)
-  } else {
-    raw = raw.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n')
-  }
 
   if (rule.clean?.trim) raw = raw.trim()
 
