@@ -1,28 +1,179 @@
-# rules/react.md — React 项目规则（CD-Read）
+# rules/react.md — React 框架专属规则
 
-## 组件
-- 全部函数组件 + Hooks；不使用 class 组件。
-- 组件职责单一：页面组件负责组装与数据编排，展示型组件只收 props。
-- Props 用 `interface XxxProps` 显式声明，必填/可选清晰。
+> **职责**：React 代码「宪法」（项目风格 / 状态管理 / 陷阱）。按 `##` 标题定位，命中章节才读（见 `AGENTS.md` §二）。
+> **本文件的定位**：以项目特有的代码风格、状态管理约定、已知陷阱**为准**；Vercel 官方 Skill 未安装，性能规则降级为通用原则（见 `skill-routing.md`）。
 
-## Hooks 纪律
-- `useEffect` 依赖数组完整，副作用必须 cleanup（见 frontend.md）。
-- 派生数据用 `useMemo`，事件回调用 `useCallback`，避免无谓重渲染。
-- 自定义 Hook 以 `use` 开头，放 `src/store/` 或 `src/lib/` 内聚逻辑。
+---
+style_source: 项目 `src/` 下 11+ 个组件文件扫描（named export + 函数声明 100%，无 default export）
+---
 
-## 性能
-- 阅读页长文用虚拟滚动（react-virtualized）；章节列表大时分页/虚拟。
-- 避免阅读页整页重渲染：状态就近（阅读状态用 `useReaderStore`，不挂在书架 store）。
-- 图片（封面）懒加载，失败有占位。
+## 0. 项目 React 代码风格（从真实代码提取，本文件最高优先级）
 
-## 路由
-- react-router-dom@6；底部 Tab 路由：书架/影视/源管理/我的。
-- 页面跳转保持轻量转场（见 design-tokens 动效令牌）。
+> 以下规则**不是教科书**，而是从本项目已存在的代码中**扫描提取**的实际做法。新代码必须与以下风格一致。
+> 样本充足（≥ 3 个组件文件，代码量 > 50 行），无例外文件。
 
-## 状态隔离
-- 阅读进度/位置/设置用 `useSettingStore`(persist) + `useReaderStore`；
-  书架数据用 `useBookStore`。跨 store 不互相直接 mutate。
+### 0.1 组件声明方式
 
-## 多端注意
-- 移动端优先布局；Capacitor 下注意状态栏/全面屏适配（见 platform.md）。
-- 不使用浏览器专属 API 时先判 Capimator 环境（`Capacitor.isNativePlatform()`）。
+- 全部 `export function Xxx({...}: XxxProps)` **具名函数组件**；无箭头函数组件、无 class 组件。
+- Props 用同文件 `interface XxxProps` 显式声明，解构参数内标注类型；不使用 `React.FC`。
+- 来源：`src/components/AppBar.tsx:16`、`BookCard.tsx:11`、`BottomTab.tsx:13`、`src/pages/ImportCenter.tsx:32`、`Video.tsx:10`、`Settings.tsx:24`。
+
+### 0.2 文件组织方式
+
+- 组件文件平铺在 `src/components/` / `src/pages/`，无逐组件子目录、无逐组件 CSS 文件。
+- 组件 + Props + 局部常量同文件；一文件一组件。
+- 样式集中在 `src/styles/*.css` 全局 CSS，通过 className 引用。
+- 来源：全 `src/` 目录扫描。
+
+### 0.3 导出与导入约定
+
+- 组件、store、工具函数清一色 **named export**（`src/` 内 `export default` 命中 0 处）。
+- 路径别名 `@/` → `src/`（`vite.config.ts` 配置）。
+- 事件处理函数命名 `handleXxx` / `onXxx`。
+
+### 0.4 类型标注偏好
+
+- `tsconfig.json` strict；state 类型由初始值推断或显式泛型 `useState<Type>()`。
+- DOM ref 用 `useRef<HTMLDivElement>(null)`；children 若需要显式标注用 `React.ReactNode`。
+- 禁止裸 `any`；唯一例外 `src/lib/legadoRule.ts:35` 带 `eslint-disable-next-line @typescript-eslint/no-explicit-any` 注释（历史兼容）。
+
+### 0.5 扫描自检（初始化时 AI 必须做）
+
+初始化已执行：采样 11 个组件文件，确认主流写法（named export / 函数声明 100%），无例外文件。
+
+### 0.6 用户声明的额外约束
+
+- [x] 禁止在组件内新增 `export default`，必须用 named export（项目铁律，来源：全量扫描）
+- [x] 禁止裸 `any`，业务类型进 `src/types/`（项目铁律）
+- [x] 阅读状态用 `useReaderStore`，不挂到书架 store（状态隔离约定）
+
+---
+
+## 1. Hooks 铁律（违反即 Bug）
+
+### 1.1 调用位置
+- [ ] Hooks 只能在函数组件顶部调用，不得在条件、循环、嵌套函数中调用
+- [ ] 自定义 Hook 必须以 `use` 开头
+
+### 1.2 依赖数组
+- [ ] `useEffect` / `useMemo` / `useCallback` 依赖数组必须完整，不得有意省略
+- [ ] 不得为「只执行一次」给空依赖数组但内部用了外部变量（`Reader.tsx` 有 8 处 `eslint-disable react-hooks/exhaustive-deps`，属待清理技术债，不新增）
+
+### 1.3 Effect 清理
+- [ ] 订阅、定时器、事件监听必须有 cleanup 函数；cleanup 不引用已卸载组件的 setState
+
+### 1.4 自定义 Hook 规范
+- [ ] 单一职责；返回值优先对象解构；Hook 内部不直接操作 DOM（除非命名为 `useClickOutside` 等）
+
+---
+
+## 2. 组件渲染优化
+
+### 2.1 优化触发条件（先有证据再优化）
+- [ ] 不得对所有组件无脑套 `React.memo`；触发条件为 Profiler 确认的不必要重渲染
+- [ ] 纯展示组件可用 `React.memo`
+
+### 2.2 memo / useMemo / useCallback
+
+| 手段 | 何时用 | 何时不用 |
+|------|-------|---------|
+| `React.memo` | 接收复杂 props 且父组件频繁渲染 | 组件本身很简单 |
+| `useMemo` | 计算开销大（filter/map + 组合） | 简单计算 |
+| `useCallback` | 传给用 `React.memo` 的子组件 | 普通事件处理 |
+
+### 2.3 渲染次数硬约束
+- [ ] 单个交互触发的渲染次数 ≤ 3
+- [ ] 列表 key 用稳定 `id`（书籍 `id = hash(sourceId + bookUrl)`），禁止用 `index`
+
+---
+
+## 3. 状态管理深层约定
+
+### 3.1 状态分层原则
+
+| 层级 | 存放位置 | 示例 |
+|------|---------|------|
+| 全局共享 | Zustand store（`src/store/`） | 书架、阅读进度、设置、书源 |
+| 页面级 | 页面组件 state | 搜索输入、目录展开态 |
+| 组件级 | `useState` | 抽屉开关、Toast |
+| 瞬时态 | `useRef` | 防抖 timer、滚动位置快照 |
+
+### 3.2 Store 组织（Zustand）
+
+- 8 个 store 按域拆分：`useAnnotationStore` / `useBookmarkStore` / `useBookStore` / `useLocalBookStore` / `useReaderStore` / `useReadingDataStore` / `useSettingStore` / `useSourceStore`。
+- 统一 `create<T>()(persist(...))`（8/8），存储多传 `localForageStorage`；`src/components/Toast.tsx:11` 的 `useToastStore = create<ToastState>(...)` 是纯内存无 persist 例外。
+- Selector 原子选择 `useXStore((s) => s.field)`（`App.tsx:35`、`Bookshelf.tsx:34-38`）；派生 selector 允许 `useBookStore((s) => s.books.find(...))`（`BookDetail.tsx:35`）。
+- 命令式读取用 `useXStore.getState()`（`App.tsx:43`、`BookDetail.tsx:83`）。
+
+### 3.3 不可变更新
+- [ ] Store 中的对象/数组必须不可变更新；使用 Immer 时在 `produce` 回调内修改
+
+---
+
+## 4. Error Boundary
+
+- [ ] 应用根组件设全局兜底 Error Boundary；关键流程按需设流程级 Boundary
+- [ ] Fallback 显示错误简述 + 重试按钮，不暴露敏感信息与堆栈（生产环境）
+
+---
+
+## 5. Suspense 与懒加载
+
+- [ ] 路由级页面默认 `React.lazy()` 懒加载（当前 `src/App.tsx` 直接 import，属待优化项，新增页面建议用 lazy）
+- [ ] 懒加载必须有 Suspense fallback（骨架屏，见 `src/components/Skeleton.tsx`）
+
+---
+
+## 6. Ref 使用规范
+
+- [ ] 触发 UI 更新用 `useState`；DOM 引用 / 跨渲染瞬时值用 `useRef`
+- [ ] `forwardRef` / `useImperativeHandle` 仅在封装底层组件时用，暴露方法显式声明类型
+
+---
+
+## 7. Context 使用边界
+
+- [ ] 适合：全局主题、认证用户信息、跨层透传配置；不适合：高频变化状态、大对象、仅一两个组件使用的数据
+- [ ] Provider 值用 `useMemo` 包裹，避免每次渲染创建新对象
+
+---
+
+## 8. StrictMode 下的行为
+
+- [ ] 开发模式双重调用 render/effect 是预期行为，不试图绕过；cleanup 必须幂等
+
+---
+
+## 9. 性能反模式（禁止）
+
+- [ ] 禁止渲染中创建内联函数/对象传给 memo 子组件
+- [ ] 禁止 `useEffect` 中修改 state 但不加依赖导致无限循环
+- [ ] 禁止列表用 `index` 作 key
+- [ ] 禁止组件内定义另一个组件
+- [ ] 禁止条件语句中调用 Hook
+
+---
+
+## 10. React 版本特定约束
+
+React 18.3（`package.json`）：自动批处理、Concurrent 特性可用；项目实际使用 `createRoot`（react-dom/client）+ `StrictMode` + Suspense。未使用 Server Components / Actions（React 19 特性），不引入。
+
+---
+
+## 11. 与外部 Skill 的关系
+
+| 层级 | 来源 | 优先级 |
+|------|------|--------|
+| **本文件** | SOP 初始化生成 + 项目开发累积 | **最高** |
+| Vercel react-best-practices | `npx skills add vercel-labs/agent-skills`（**未安装**，降级为通用性能原则） | 第二 |
+| Vercel composition-patterns | 同上（**未安装**，降级为通用组件设计原则） | 第三 |
+
+冲突时本文件优先；Skill 未安装不阻塞开发。
+
+---
+
+## 12. 已知陷阱（随着项目开发追加）
+
+- **主题变量冻结**：CSS 自定义属性里的 `var()` 在声明所在元素（`:root`）即完成替换，热力令牌 `--heat-*` 在 sepia/dark 必须各自重声明，否则会把 light 值带进其他主题（`src/styles/theme.css:88-99` 注释）。
+- **Reader.tsx 体积过大**（57KB）：新增阅读功能优先拆到 `src/lib/` 或 `src/components/`，不要继续堆进该文件。
+- **`eslint-disable react-hooks/exhaustive-deps` 残留**：`Reader.tsx` 8 处、`BookDetail.tsx` 2 处，属技术债；新代码不得新增，存量逐步清理。

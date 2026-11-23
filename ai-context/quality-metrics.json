@@ -1,0 +1,17 @@
+{
+  "updated": "2026-11-23T02:32:00.648Z",
+  "metrics": {
+    "bundleSizeKb": 347,
+    "tscErrors": 0
+  },
+  "history": [
+    {
+      "date": "2026-11-23",
+      "metrics": {
+        "bundleSizeKb": 347,
+        "tscErrors": 0
+      },
+      "note": "SOP 初始化基线 2026-11-23"
+    }
+  ]
+}

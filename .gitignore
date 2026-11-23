@@ -43,6 +43,7 @@ Thumbs.db
 
 # ===== AI 本地记忆（不进 git，互不干扰）=====
 .codebuddy/memory/
+.codebuddy/memery/
 .workbuddy/memory/
 
 # ===== 临时 / 产物 =====

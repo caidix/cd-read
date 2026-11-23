@@ -1,58 +1,112 @@
-# AGENTS.md — CD-Read 协作入口
+<!-- SOP-VERSION: 4.5 -->
+<!-- SOP-KIT-REPO: https://github.com/caidix/fe-sop-kit.git -->
+<!-- SOP-KIT-COMMIT: 94b671e9b74686530fdb22e25bf2a672094dbc96 -->
+# AGENTS.md — CD-Read 前端 AI 协作入口
 
-> 本文件是 AI 助手在本仓库工作的**第一入口**。每次新会话、新任务开始，先读它。
-> 详细规则在 `ai-context/rules/` 下，按任务类型激活。
+> 本文件是 CodeBuddy / WorkBuddy 进入本项目的**统一入口**，只放路由、铁律与加载纪律；细节在 `ai-context/rules/`，**按需读取，不要通读**。
+> 顶部 `SOP-VERSION` / `SOP-KIT-COMMIT` 标记用于「更新 SOP」时比对版本与 commit，**请勿删除**。
 
-## 项目一句话
+---
 
-**CD-Read（纯净阅读）**：纯本地、无广告、多源聚合的 React 跨端阅读 APP。当前核心为小说阅读，预留视频播放架构。React 18 + Vite + Capacitor 打包安卓/iOS。
+## 一、任务分级与规则加载（每次任务第一步）★
 
-## 复杂度分级（每次任务第一步）
+> **L0-L3 是本 SOP 自定的标签，工具并不认识它**——只能按下面三步判，不要凭感觉。
+> 判完在**首条回复**自报：`判级 L2 ｜ 3 文件 ｜ 已读 frontend.md(样式规范)、review.md(五轴)`（同会话级别未变可省略）。
 
-AI 收到任务后**自动判定级别并告知用户**，用户可随时纠正。
+**① 数改动面**：只改文案 / 注释 / 文档 / 单个配置值 → **L0**；1-2 个文件的小改（样式微调、小逻辑修复）→ **L1**；3-5 个文件，或新增一个组件 / 一次接口调用 → **L2**；>5 个文件，或跨模块 / 重构 → **L3**。
+**② 查高风险面**：鉴权 / 支付 / 请求拦截器 / 构建配置 / 接口协议或数据结构 / 依赖大版本升级 / **全局状态或路由的机制改动**（新增一条路由或一个 selector 不算）——命中任一**直接 L3**，不看文件数。
+**③ 兜底**：判不准按 **L2** 走；执行中用户说「很简单」→ 降级，「要仔细规划」→ 升 L3。
 
-| 级别 | 判定 | 流程 |
-|------|------|------|
-| **L0 极简** | 改文案/改样式/单文件小修 | 直接执行，不加载 rules 后续流程 |
-| **L1 简单** | 单文件新增逻辑、单组件、明确 bug | 跳过分类/UI 设计，直接实现 |
-| **L2 常规** | 跨 2-5 文件的新功能/改版 | 澄清 → 分类 → 实现 → Review → 提交 → 复盘 |
-| **L3 复杂** | 新模块/架构变更/重构/跨模块 >5 文件 | L2 全流程 + **规划模式**（`rules/planning.md`，先出 `specs/` 四件套再写码） |
+**加载表**（文件均在 `ai-context/rules/`；「必读」≠ 整文件读，按 §二 取章节）：
 
-## 技术栈（速查，详见 `ai-context/project-map.md`）
+| 级别 | 必读 | 按需（命中才读） | 跳过 |
+|------|------|----------------|------|
+| **L0 极简** | 无（本文件铁律已够） | — | 全部 rules |
+| **L1 简单** | `frontend.md`「样式规范」；`review.md`「五轴审查」；`testing.md`「必过关卡」；`workflow.md`「铁律 4」 | — | 框架 rules、planning、skill-routing、platform |
+| **L2 常规** | L1 全部 + `frontend.md` 其余节、`react.md` 命中节、`workflow.md`、`skill-routing.md`「一、任务分类矩阵」、`testing.md` 全文 | `platform.md`（多端）、`quality-baseline.md`（性能敏感）、`project-map.md`（定位文件）、**`design-tokens.md`（动样式/颜色时）** | `planning.md`（非 L3） |
+| **L3 复杂** ★ | L2 全部 + `planning.md` | `specs/TEMPLATE.md` | — |
 
-- **框架**：React 18 + TypeScript + Vite
-- **跨端**：Capacitor 5（安卓/iOS），webDir=`dist`
-- **路由**：react-router-dom@6（底部 Tab：书架/影视/源管理/我的）
-- **状态**：Zustand（+ persist）
-- **持久化**：localForage（大容量缓存）+ 内存（SQLite 预留）
-- **解析**：cheerio + axios（前端爬虫/多源解析）
-- **图标**：@tabler/icons-react（全局唯一图标源，线性 1.5px）
-- **样式**：CSS 变量 + 设计令牌（`design-tokens.md`），四套主题（light/frost/sepia/dark）
+- **新增文件时**额外读 `project-map.md`「归属决策表」——放错位置是 AI 生成代码最常见的错误。
+- 各级流程差异、任务分类 → `ai-context/rules/workflow.md`「复杂度预检」。
 
-## 铁律（动手前必读）
+## 二、读取纪律（上下文成本控制）★
+
+1. **先索引后读**：读 rules 前先 `grep -n "^## " <文件>` 取章节表，再用 `offset/limit` 只读命中章节，**不整文件读**。
+2. **不重读**：同一会话已读过的内容不重读；需要回顾时引用已有结论，而不是重贴原文。
+3. **项目文档默认不读**：`project-map.md` / `prd.md` / `design.md` 只在定位文件、确认业务背景、改特有机制时按章节查。
+4. **低频文件按需**：`platform.md`（多端）、`skill-routing.md`（Skill 调度）、`quality-baseline.md`（发版前）仅在相关任务读。
+5. **长任务留痕**：多轮任务把已确认结论写进 `specs/<slug>/tasks.md` 或回复摘要，避免为「回忆」重读原文。
+
+## 三、文件索引（按需查阅，勿逐个通读）
+
+| 文件 | 管什么 | 何时读 |
+|------|--------|--------|
+| `ai-context/project-map.md` | 目录地图、**归属决策表**、允许导入关系、路由注册点、项目地雷 | 定位文件 / **新增文件放哪** |
+| `ai-context/prd.md` | 产品定位、模块清单 | 业务背景不明 |
+| `ai-context/design.md` | 架构与项目特有机制 | 改架构 / 动特有机制 |
+| `ai-context/design-tokens.md` | 设计 token 清单、**硬编码值三分类判定** | 动颜色/间距/字号 / 判样式写法 |
+| `ai-context/sop-upgrade.md` | **SOP 升级唯一流程**（版本检测 / 取 kit 模板与官方脚本 / 增量合并 / 降级） | 用户说「更新 SOP」 |
+| `specs/INDEX.md` | 历史 spec 索引（一行一个结论） | 查「当初为什么这么做」 |
+| `ai-context/quality-baseline.md` | 质量基线（体积/覆盖率/tsc/lint） | 性能敏感改动 / 发版前 |
+| `rules/frontend.md` | 代码风格、设计决策卡、NFR | 前端任务（L1+） |
+| `rules/react.md` | React 专属约束（第 0 节为项目代码风格） | React 任务（L2+） |
+| `rules/workflow.md` | 流程纪律、分级细则、任务分类、复盘 | L2/L3 |
+| `rules/planning.md` | L3 四阶段规划（理解→设计→拆解→自审） | L3 |
+| `rules/testing.md` | 验证基线 | 实现完成前 |
+| `rules/review.md` | 五轴 Review 清单 | 提交前 |
+| `rules/skill-routing.md` | Skill 调度与降级策略 | 需激活 Skill |
+| `rules/platform.md` | 多端部署与验证矩阵 | 多端项目 |
+
+> 外部 Skill 一次性安装（Vercel 官方包、UI Skill），未装会自动降级，不影响开发 → 见 `rules/skill-routing.md`。
+
+## 四、项目一句话
+
+**CD-Read（纯净阅读）**：纯本地、无广告、多源聚合的 React 跨端阅读 APP。当前核心为小说阅读，预留视频播放架构。React 18 + Vite + Capacitor 打包安卓/iOS（技术栈速查见 `ai-context/project-map.md`）。
+
+## 五、核心认知（只放结论）
+
+- **路由**：手写路由表在 `src/App.tsx`（`BrowserRouter > Routes`），新增页面不会自动注册，必须同步改此文件。
+- **主题**：`data-theme` 属性切换 light/frost/sepia/dark（`src/styles/theme.css`）；阅读页独立 `data-reader-theme`。首屏防闪烁脚本在 `index.html`。
+- **书源**：规则化配置驱动（cheerio + axios 解析），新增书源只加配置，不改解析代码。
+- **状态**：8 个 Zustand store 按域拆分（`src/store/`），统一 `create<T>()(persist(...))`；阅读态与书架态隔离。
+- **持久化**：localForage 大容量缓存 + Zustand persist；书籍主键 `id = hash(sourceId + bookUrl)`。
+
+## 六、AI 协作铁律
 
 1. **纯本地、零广告**：禁止任何广告/统计/推送/埋点 SDK；禁止 webview 嵌套外站网页；禁止依赖后端。
 2. **多源配置化**：新增书源只需加配置文件，不写死解析逻辑。
-3. **设计令牌统一**：颜色/间距/圆角/动效一律走 `design-tokens.md` 的 CSS 变量，禁止硬编码色值；图标只用 Tabler。
-4. **类型完整**：所有业务数据用 `src/types/` 下 TS 接口约束，禁止 `any` 裸奔。
-5. **验证优先**：每次提交前 `tsc --noEmit` + `npm run build` 必须过（见 `rules/testing.md`）。
+3. **设计令牌统一**：颜色/间距/圆角/动效一律走 `design-tokens.md` 的 CSS 变量，禁止硬编码色值；图标只用 Tabler（线性 stroke 1.5）。
+4. **类型完整**：所有业务数据用 `src/types/` 下 TS 接口约束，禁止裸 `any`（`strict: true`）。
+5. **验证优先**：每次提交前 `npm run build`（含 `tsc --noEmit`）+ `npm test` 必须过（见 `rules/testing.md`）。
+6. **先澄清再动手**：新增/修改 + 功能 + 归属域确认后才实现（见 `rules/workflow.md` 铁律 4）。
 
-## 目录速览
+## 七、大型 / 高风险任务
 
-```
-src/
-  components/   UI 组件（BookCard 等）
-  pages/        页面级（Bookshelf/Reader/Search/SourceManage...）
-  lib/          解析/工具（epub/parser/localBook）
-  services/     业务服务（bookService/sourceCodec）
-  store/        Zustand 状态（useBookStore/useReaderStore/useSettingStore）
-  types/        全局 TS 类型
-  styles/       全局 CSS（components.css/reader.css）
-  assets/       静态资源
-```
+- **L3** → 走 `rules/planning.md` 四阶段，产物写 `specs/<slug>/`，**方案确认前不写代码**。
+- **L2 但较大**（跨 5+ 文件 / 阅读核心 / 解析引擎 / 持久化结构）→ `specs/` 四件套。
+- **L0/L1** → 无需 spec，实现后贴验证证据。
 
-## 工作流入口
+## 八、本地记忆（不入库）
 
-接到任务 → 判定 L0-L3 → 读 `ai-context/rules/workflow.md` 走对应流程 → 复杂任务走 `rules/planning.md` 出 `specs/`。
-UI 任务先做设计确认（见 `rules/skill-routing.md`）。
-提交前按 `rules/review.md` 五轴自查。
+- WorkBuddy `.workbuddy/memory/`；CodeBuddy `.codebuddy/memery/`（均已在 `.gitignore`）。
+- 好实践写入 `ai-context/rules/` 对应文件的「已知陷阱」节，随仓库提交，不要只留在本地记忆。
+
+## 九、本项目对 SOP 的裁剪（升级时保留）
+
+- 不生成 `ai-context/release.md`（发布归项目已有流程，用户未触发「建立发布流程」）；文件索引中已删除该行。
+- 单端多产物项目（H5 + Capacitor Android/iOS），`platform.md` 按三端矩阵保留。
+- 不接入 ESLint / stylelint / dependency-cruiser 机器强制层（项目当前无这些工具链），代码熵检查由 `sop.config.json` + `scripts/sop-check.mjs` 承担；配置模板已放 `ai-context/configs/` 供后续增量接入。
+- Vercel 官方 Skill 与多数 UI Skill 未安装，`skill-routing.md` 已按本机实况标注降级路径。
+- `demo/` 目录已存在并保留（用户已有好实践沉淀约定）。
+
+## 十、SOP 健康检查
+
+`node scripts/sop-check.mjs`（`--strict` 让 WARN 阻断、`--json` 机器可读）——检查结构、版本漂移、**kit 远端是否有新版本**、占位符、TODO、规则体量预算、specs 生命周期、设计 token 体系、机器强制层、代码熵（硬编码色值分代码层 / 样式层；需 `sop.config.json` 含扫描字段，否则静默）、**回归红线**（`regressionGuards` 已配置但从未采集指标会告警）。
+
+**回归红线比对**（发版/里程碑）：`node scripts/sop-check.mjs --metric bundleSizeKb=347 --metric coveragePct=0 --note "..."`——与 `sop.config.json` 的 `regressionGuards` 阈值比对，超线即失败；快照存 `ai-context/quality-metrics.json`。
+
+「更新 SOP」时 `scripts/sop-check.mjs` **用 kit 最新版整体覆盖**（源在 kit 仓库 `sop-init-frontend` Skill 目录的 `scripts/` 下，**禁止手写替代实现**）。
+
+## 十一、SOP 升级（AI 必读）
+
+用户说「更新 SOP / 升级脚手架 / 同步最新规范」时：**读 `ai-context/sop-upgrade.md` 并按其流程执行**——含版本检测（比对远端 commit）、取 kit 官方模板与脚本、增量合并、网络不可达时的降级。

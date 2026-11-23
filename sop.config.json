@@ -1,0 +1,36 @@
+{
+  "srcDirs": ["src"],
+  "codeExtensions": [".ts", ".tsx", ".js", ".jsx"],
+  "styleExtensions": [".css", ".scss", ".less"],
+  "maxFileLines": 300,
+  "maxWarningsPerCheck": 5,
+  "checks": {
+    "maxFileLines": true,
+    "consoleLog": true,
+    "anyType": true,
+    "dangerousApi": true,
+    "todoComment": false,
+    "hardcodedColor": true
+  },
+  "ignore": ["**/*.test.*", "**/*.spec.*", "**/node_modules/**", "**/dist/**", "**/build/**", "scripts/**"],
+  "colorAllowPatterns": ["src/styles/theme.css", "src/styles/components.css", "src/styles/reader.css", "src/styles/global.css"],
+  "regressionGuards": {
+    "bundleSizeKb": { "baseline": 347, "maxDeltaPct": 10 },
+    "coveragePct": { "min": null },
+    "tscErrors": { "max": 0 },
+    "lintWarnings": { "max": null }
+  },
+  "kit": {
+    "repo": "https://github.com/caidix/fe-sop-kit.git",
+    "branch": "master",
+    "version": "4.5",
+    "commit": "94b671e9b74686530fdb22e25bf2a672094dbc96",
+    "checkRemote": true
+  },
+  "budgets": {
+    "agentsMaxChars": 6000,
+    "agentsHardMaxChars": 12000,
+    "ruleMaxChars": 10000,
+    "rulesTotalMaxChars": 40000
+  }
+}
