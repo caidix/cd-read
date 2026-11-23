@@ -35,9 +35,6 @@ import { ReaderBottomBar } from '@/components/reader/ReaderBottomBar'
 import { toast } from '@/components/Toast'
 import { clamp, throttle } from '@/lib/utils'
 import {
-  TTS_RATES,
-  splitSentences,
-  formatSleep,
   parseBlockHeading,
   isSeparator,
   makeSnippet,
@@ -282,20 +279,23 @@ export function Reader() {
       updateProgress(book.id, idx)
       setLoading(true)
       setError(false)
+      // 所有分支都递增：否则本地/无源分支不使旧在线响应失效，慢响应会回填覆盖新内容
+      const req = ++chapterReqRef.current
 
       if (isLocal) {
         const localChaps = useLocalBookStore.getState().getChapters(book.id) || []
         const text = localChaps[idx]?.content ?? ''
+        if (req !== chapterReqRef.current) return
         setContent(text)
         setLoading(false)
         return
       }
       if (!source) {
+        if (req !== chapterReqRef.current) return
         setError(true)
         setLoading(false)
         return
       }
-      const req = ++chapterReqRef.current
       getChapterContent(source, book.id, chapters[idx])
         .then((text) => {
           if (req !== chapterReqRef.current) return

@@ -86,7 +86,11 @@ export function SearchOverlay({
           <StateView type="empty" compact text={searchKey ? '没有匹配内容' : '输入关键词检索全书'} />
         ) : (
           results.map((r, i) => (
-            <button key={i} className="list-item card bs-item tap" onClick={() => onGoto(i)}>
+            <button
+              key={`${r.chapterIndex}-${r.paraIndex}-${r.localStart}`}
+              className="list-item card bs-item tap"
+              onClick={() => onGoto(i)}
+            >
               <span className="li-main">
                 <span className="li-title">{r.title}</span>
                 <span className="li-sub">

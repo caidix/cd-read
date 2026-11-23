@@ -113,7 +113,9 @@
 
 ## 已知陷阱
 
-暂无已知陷阱（按复盘机制累积）。每次解决新坑后追加到本节。
+- **HTML 实体数值越界**：书源可能含 `&#99999999;` / `&#xD800;`（孤立代理区），`String.fromCodePoint` 会抛 `RangeError` 中断解析。`decodeEntities`（utils.ts）已加码点范围校验，非法值原样保留。
+- **replace 回调参数**：`str.replace(re, (raw, p1) => ...)` 的第一个参数是**完整匹配**，不是第一个捕获组——曾误写为 `(_, h, raw)` 导致 raw 为 undefined。
+- 其余 React/竞态/TTS 相关陷阱见 `rules/react.md`「已知陷阱」。
 
 ## 用户声明的代码约束
 

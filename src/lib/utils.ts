@@ -34,6 +34,15 @@ export function formatBytes(bytes: number): string {
   return `${(bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0)} ${units[i]}`
 }
 
+/** 安全码点转换：越界/非法码点（书源恶意数据）原样保留，避免 RangeError 中断解析 */
+function fromCodePointOrOriginal(hex: string, raw: string, radix: number): string {
+  const cp = parseInt(hex, radix)
+  if (!Number.isFinite(cp) || cp < 0 || cp > 0x10ffff || (cp >= 0xd800 && cp <= 0xdfff)) {
+    return raw
+  }
+  return String.fromCodePoint(cp)
+}
+
 /** 安全解码 HTML 实体（统一实现：epub / 网络书源共用） */
 export function decodeEntities(text: string): string {
   return text
@@ -43,8 +52,8 @@ export function decodeEntities(text: string): string {
     .replace(/&gt;/gi, '>')
     .replace(/&quot;/gi, '"')
     .replace(/&apos;/gi, "'")
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/gi, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (raw, h) => fromCodePointOrOriginal(h, raw, 16))
+    .replace(/&#(\d+);/gi, (raw, d) => fromCodePointOrOriginal(d, raw, 10))
 }
 
 /** 规范化书名：去标点空白，便于跨源匹配 */

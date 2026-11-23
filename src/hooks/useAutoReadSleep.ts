@@ -61,10 +61,13 @@ export function useAutoReadSleep({
       toast('章节加载中，请稍候')
       return
     }
+    if (mode === 'scroll' && !scrollRef.current) {
+      toast('阅读区域尚未就绪，请稍候')
+      return
+    }
     setAutoRead(true)
     if (mode === 'scroll') {
-      const node = scrollRef.current
-      if (!node) return
+      const node = scrollRef.current!
       let last = performance.now()
       const tick = (now: number) => {
         const dt = (now - last) / 1000
